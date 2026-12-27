@@ -1,0 +1,17 @@
+# Local-only workflow memory docs (never commit/push)
+STATUS.md
+PRD.md
+DESIGN.md
+AGENTS.md
+seerty-prd-v1.docx
+
+# Dependencies & build output
+node_modules/
+dist/
+.wrangler/
+.cloudflare/
+.cf/
+.dev.vars
+.env
+.env.*
+*.log
