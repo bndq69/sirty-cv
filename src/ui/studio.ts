@@ -7,10 +7,19 @@ import {
 } from '../shared/schema';
 import { BASE_TOKENS_CSS, FONTS_LINK } from './styles';
 
-export function renderStudioPage(initialTpl: TemplateId, orderToken: string | null): string {
+export function renderStudioPage(initialTpl: TemplateId, orderToken: string | null, origin: string): string {
   const defaultCvJson = JSON.stringify(DEFAULT_CV).replace(/</g, '\\u003c');
   const labelsJson = JSON.stringify(TEMPLATE_LABELS);
   const safeOrderToken = orderToken ? JSON.stringify(orderToken) : 'null';
+  const seoMeta = orderToken
+    ? `<meta name="robots" content="noindex, nofollow" />`
+    : `<link rel="canonical" href="${origin}/studio" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="استوديو سيرتي (Seerty) — تصميم CV متوافق مع ATS" />
+  <meta property="og:description" content="أنشئ سيرتك الذاتية الإنجليزية من صفحة واحدة A4 مع معاينة حية وتنبيهات ATS الفورية." />
+  <meta property="og:url" content="${origin}/studio" />
+  <meta property="og:image" content="${origin}/og-image.svg" />
+  <meta name="twitter:card" content="summary_large_image" />`;
 
   return `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -19,6 +28,7 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>استوديو سيرتي (Seerty) — تصميم CV متوافق مع ATS</title>
   <meta name="description" content="أنشئ سيرتك الذاتية الإنجليزية من صفحة واحدة A4 مع معاينة حية وتنبيهات ATS الفورية." />
+  ${seoMeta}
   ${FONTS_LINK}
   <style>
     ${BASE_TOKENS_CSS}
@@ -1119,8 +1129,12 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
       }
     });
 
-    // ResizeObserver for crisp centered A4 scaling
-    new ResizeObserver(fitA4).observe(document.getElementById('a4Desk'));
+    // ResizeObserver for crisp centered A4 scaling (scheduled via rAF to avoid loop warnings)
+    let fitRaf = 0;
+    new ResizeObserver(() => {
+      if (fitRaf) cancelAnimationFrame(fitRaf);
+      fitRaf = requestAnimationFrame(fitA4);
+    }).observe(document.getElementById('a4Desk'));
 
     // Bootstrap (edit mode vs local draft vs Islam's sample CV)
     (async function init() {

@@ -42,8 +42,15 @@ export function renderLandingPage(origin: string): string {
   <meta property="og:title" content="سيرتي (Seerty) — سيرة ذاتية إنجليزية متوافقة مع ATS" />
   <meta property="og:description" content="معاينة حية من صفحة واحدة A4 بـ 3 قوالب ثابتة نظيفة، وتنزيل PDF + DOCX بعد التفعيل." />
   <meta property="og:url" content="${origin}/" />
+  <meta property="og:image" content="${origin}/og-image.svg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
   <meta property="og:locale" content="ar_EG" />
   <meta property="og:locale:alternate" content="en_US" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="سيرتي (Seerty) — سيرة ذاتية إنجليزية متوافقة مع ATS" />
+  <meta name="twitter:description" content="معاينة حية من صفحة واحدة A4 بـ 3 قوالب ثابتة نظيفة، وتنزيل PDF + DOCX بعد التفعيل." />
+  <meta name="twitter:image" content="${origin}/og-image.svg" />
   <script type="application/ld+json">${jsonLd}</script>
   ${FONTS_LINK}
   <style>

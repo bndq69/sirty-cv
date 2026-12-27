@@ -34,6 +34,135 @@ import { renderLandingPage } from './ui/landing';
 import { renderStudioPage } from './ui/studio';
 import { renderOrderPage } from './ui/order';
 import { renderAdminPage } from './ui/admin';
+import { BASE_TOKENS_CSS, FONTS_LINK } from './ui/styles';
+
+const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect width="64" height="64" rx="14" fill="#1B5E4A"/>
+  <rect x="14" y="10" width="36" height="44" rx="4" fill="#F6F2EA"/>
+  <rect x="20" y="18" width="16" height="4" rx="2" fill="#1B5E4A"/>
+  <rect x="20" y="27" width="24" height="3" rx="1.5" fill="#1E1D1A" opacity="0.72"/>
+  <rect x="20" y="34" width="24" height="3" rx="1.5" fill="#1E1D1A" opacity="0.45"/>
+  <rect x="20" y="41" width="18" height="3" rx="1.5" fill="#1E1D1A" opacity="0.45"/>
+</svg>`;
+
+const OG_IMAGE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <rect width="1200" height="630" fill="#F6F2EA"/>
+  <rect x="0" y="0" width="1200" height="10" fill="#1B5E4A"/>
+  <rect x="74" y="108" width="7" height="58" rx="3.5" fill="#1B5E4A"/>
+  <text x="102" y="160" font-family="Georgia, 'Times New Roman', serif" font-size="68" font-weight="700" fill="#1E1D1A">Seerty</text>
+  <text x="342" y="158" font-family="Georgia, serif" font-size="50" font-weight="700" fill="#1B5E4A">· سيرتي</text>
+  <text x="74" y="255" font-family="Inter, Arial, sans-serif" font-size="42" font-weight="700" fill="#1E1D1A">ATS-Friendly English CV</text>
+  <text x="74" y="314" font-family="Inter, Arial, sans-serif" font-size="30" fill="#625D52">Single-Page A4 · 3 Fixed Templates</text>
+  <text x="74" y="362" font-family="Inter, Arial, sans-serif" font-size="26" fill="#625D52">Clean Server-Side PDF &amp; DOCX Exports</text>
+  <g transform="translate(74, 424)">
+    <rect width="166" height="46" rx="6" fill="#1B5E4A"/>
+    <text x="83" y="30" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="600" fill="#FFFFFF">Harvard</text>
+    <rect x="180" y="0" width="166" height="46" rx="6" fill="#FFFFFF" stroke="#D8CEBC" stroke-width="2"/>
+    <text x="263" y="30" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="600" fill="#1E1D1A">Clean Tech</text>
+    <rect x="360" y="0" width="166" height="46" rx="6" fill="#FFFFFF" stroke="#D8CEBC" stroke-width="2"/>
+    <text x="443" y="30" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="600" fill="#1E1D1A">Modern</text>
+  </g>
+  <text x="74" y="556" font-family="Inter, Arial, sans-serif" font-size="22" fill="#625D52">seerty.islam-apps.workers.dev</text>
+  <g transform="translate(776, 70)">
+    <rect x="10" y="14" width="352" height="492" rx="4" fill="#1E1D1A" opacity="0.1"/>
+    <rect width="352" height="492" rx="4" fill="#FFFFFF" stroke="#D8CEBC" stroke-width="2"/>
+    <rect x="34" y="38" width="190" height="22" rx="3" fill="#1E1D1A"/>
+    <rect x="34" y="70" width="142" height="10" rx="2" fill="#1B5E4A"/>
+    <rect x="34" y="92" width="284" height="6" rx="2" fill="#D8CEBC"/>
+    <line x1="34" y1="118" x2="318" y2="118" stroke="#1E1D1A" stroke-width="2"/>
+    <rect x="34" y="138" width="104" height="10" rx="2" fill="#1B5E4A"/>
+    <rect x="34" y="160" width="284" height="7" rx="2" fill="#625D52" opacity="0.55"/>
+    <rect x="34" y="176" width="256" height="7" rx="2" fill="#625D52" opacity="0.4"/>
+    <rect x="34" y="192" width="272" height="7" rx="2" fill="#625D52" opacity="0.4"/>
+    <line x1="34" y1="222" x2="318" y2="222" stroke="#D8CEBC" stroke-width="1.5"/>
+    <rect x="34" y="242" width="128" height="10" rx="2" fill="#1B5E4A"/>
+    <rect x="34" y="266" width="198" height="10" rx="2" fill="#1E1D1A" opacity="0.8"/>
+    <rect x="256" y="266" width="62" height="9" rx="2" fill="#625D52" opacity="0.45"/>
+    <rect x="34" y="288" width="284" height="7" rx="2" fill="#625D52" opacity="0.4"/>
+    <rect x="34" y="304" width="268" height="7" rx="2" fill="#625D52" opacity="0.4"/>
+    <rect x="34" y="328" width="182" height="10" rx="2" fill="#1E1D1A" opacity="0.8"/>
+    <rect x="256" y="328" width="62" height="9" rx="2" fill="#625D52" opacity="0.45"/>
+    <rect x="34" y="350" width="284" height="7" rx="2" fill="#625D52" opacity="0.4"/>
+    <rect x="34" y="366" width="244" height="7" rx="2" fill="#625D52" opacity="0.4"/>
+    <line x1="34" y1="396" x2="318" y2="396" stroke="#D8CEBC" stroke-width="1.5"/>
+    <rect x="34" y="416" width="90" height="10" rx="2" fill="#1B5E4A"/>
+    <rect x="34" y="438" width="284" height="7" rx="2" fill="#625D52" opacity="0.45"/>
+    <rect x="34" y="454" width="220" height="7" rx="2" fill="#625D52" opacity="0.35"/>
+  </g>
+</svg>`;
+
+function renderNotFoundPage(): string {
+  return `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>الصفحة غير موجودة — سيرتي (Seerty)</title>
+  ${FONTS_LINK}
+  <style>
+    ${BASE_TOKENS_CSS}
+    .nf-wrap {
+      max-width: 540px;
+      margin: 88px auto;
+      padding: 36px 28px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      text-align: center;
+      display: grid;
+      gap: 14px;
+    }
+    .nf-code {
+      font-family: var(--font-display);
+      font-size: 62px;
+      line-height: 1;
+      color: var(--accent);
+      margin: 0;
+    }
+    .nf-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .btn-ghost:hover { border-color: var(--ink); }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/"><span class="brand-ar">سيرتي</span><span class="brand-en">Seerty</span></a>
+    </div>
+  </header>
+  <main class="container">
+    <div class="nf-wrap">
+      <p class="nf-code">404</p>
+      <h1 style="margin:0;font-size:24px;">الصفحة غير موجودة</h1>
+      <p style="margin:0;color:var(--muted);">الرابط الذي فتحته غير متاح أو ربما تم حذفه. يمكنك العودة للرئيسية أو بدء CV جديد في الاستوديو.</p>
+      <div class="nf-actions">
+        <a class="btn-primary" href="/">العودة للرئيسية</a>
+        <a class="btn-ghost" href="/studio">افتح الاستوديو</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>`;
+}
 
 const ADMIN_COOKIE = 'seerty_admin';
 const TOKEN_RE = /^[A-Za-z0-9_-]{32,64}$/;
@@ -58,6 +187,28 @@ async function isAdminAuthed(c: Context<{ Bindings: AppBindings }>): Promise<boo
   const cookie = getCookie(c, ADMIN_COOKIE);
   return verifyAdminSessionCookie(cookie, secret);
 }
+
+// --- Brand & SEO static SVG assets ---
+app.get('/favicon.svg', (c) => {
+  return c.body(FAVICON_SVG, 200, {
+    'Content-Type': 'image/svg+xml; charset=utf-8',
+    'Cache-Control': 'public, max-age=86400',
+  });
+});
+
+app.get('/favicon.ico', (c) => {
+  return c.body(FAVICON_SVG, 200, {
+    'Content-Type': 'image/svg+xml; charset=utf-8',
+    'Cache-Control': 'public, max-age=86400',
+  });
+});
+
+app.get('/og-image.svg', (c) => {
+  return c.body(OG_IMAGE_SVG, 200, {
+    'Content-Type': 'image/svg+xml; charset=utf-8',
+    'Cache-Control': 'public, max-age=86400',
+  });
+});
 
 // --- SEO utility routes ---
 app.get('/robots.txt', (c) => {
@@ -92,7 +243,7 @@ app.get('/studio', (c) => {
   const orderParam = c.req.query('order');
   const initialTpl: TemplateId = isValidTemplate(tplParam) ? tplParam : 'harvard';
   const orderToken = orderParam && TOKEN_RE.test(orderParam) ? orderParam : null;
-  return c.html(renderStudioPage(initialTpl, orderToken));
+  return c.html(renderStudioPage(initialTpl, orderToken, getOrigin(c.req.url)));
 });
 
 app.get('/order/:token', async (c) => {
@@ -375,6 +526,14 @@ app.post('/api/admin/cleanup', async (c) => {
   const result = await cleanupExpiredOrders(c.env.DB);
   console.log(JSON.stringify({ event: 'manual_cleanup', ...result }));
   return c.json(result);
+});
+
+app.notFound((c) => {
+  const pathname = new URL(c.req.url).pathname;
+  if (pathname.startsWith('/api/')) {
+    return c.json({ error: 'Not found.' }, 404);
+  }
+  return c.html(renderNotFoundPage(), 404);
 });
 
 app.onError((err, c) => {
