@@ -7,9 +7,15 @@ import {
 } from '../shared/schema';
 import { renderCvHtml } from '../shared/cv-render';
 import type { OrderRow } from '../lib/db';
+import { DEFAULT_SITE_SETTINGS, type SiteSettings } from '../lib/analytics';
 import { BASE_TOKENS_CSS, FONTS_LINK } from './styles';
 
-export function renderOrderPage(order: OrderRow | null, origin: string): string {
+export function renderOrderPage(
+  order: OrderRow | null,
+  origin: string,
+  settings: SiteSettings = DEFAULT_SITE_SETTINGS,
+): string {
+  const winHours = settings.accessWindowHours;
   if (!order) {
     return `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -25,7 +31,7 @@ export function renderOrderPage(order: OrderRow | null, origin: string): string 
   <header class="site-header"><div class="container header-inner"><a class="brand" href="/"><span class="brand-ar">سيرتي</span><span class="brand-en">Seerty</span></a></div></header>
   <main class="container"><div class="empty-wrap">
     <h1>الرابط غير موجود أو انتهت صلاحيته</h1>
-    <p style="color:var(--muted)">الطلبات غير المفعّلة تُحذف بعد 3 أيام، والطلبات المفعّلة تُحذف تلقائيًا بعد انتهاء مهلة الـ 72 ساعة.</p>
+    <p style="color:var(--muted)">الطلبات غير المفعّلة أو المنتهية تُحذف تلقائيًا بعد مهلة الـ ${winHours} ساعة.</p>
     <a class="btn-primary" href="/studio">ابدأ CV جديد</a>
   </div></main>
 </body>
@@ -61,13 +67,16 @@ export function renderOrderPage(order: OrderRow | null, origin: string): string 
   const isApproved = order.status === 'approved';
   const isExpired = order.status === 'expired';
   const trackingUrl = `${origin}/order/${order.token}`;
-  const waUrl = buildWhatsAppOrderUrl(trackingUrl, cv.fullName, order.template);
+  const waUrl = buildWhatsAppOrderUrl(trackingUrl, cv.fullName, order.template, settings.whatsappNumber);
   const expiresLabel = order.expires_at
     ? new Date(order.expires_at).toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' })
     : null;
   const tplLabel = TEMPLATE_LABELS[order.template as TemplateId]?.en ?? order.template;
   const sheetHtml = renderCvHtml(cv, order.template, photoDataUrl);
   const totalLeft = order.pdf_downloads_left + order.docx_downloads_left;
+  const pdfCap = Math.max(settings.defaultPdfDownloads, order.pdf_downloads_left);
+  const docxCap = Math.max(settings.defaultDocxDownloads, order.docx_downloads_left);
+  const totalCap = pdfCap + docxCap;
 
   return `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -175,7 +184,7 @@ export function renderOrderPage(order: OrderRow | null, origin: string): string 
         isApproved
           ? `
         <div class="notice-box notice-ok">
-          تم التفعيل. تبقّى لك <strong>${totalLeft}</strong> من أصل 6 تحميلات (3 PDF + 3 Word).
+          تم التفعيل. تبقّى لك <strong>${totalLeft}</strong> من أصل ${totalCap} تحميلات (${pdfCap} PDF + ${docxCap} Word).
         </div>
         <div class="dl-group">
           <div class="dl-row">
@@ -185,7 +194,7 @@ export function renderOrderPage(order: OrderRow | null, origin: string): string 
                ${order.pdf_downloads_left <= 0 ? 'aria-disabled="true" style="opacity:.45;pointer-events:none"' : ''}>
               تحميل PDF نظيف
             </a>
-            <span class="dl-note" id="pdfLeftNote">متبقي: ${order.pdf_downloads_left} من 3</span>
+            <span class="dl-note" id="pdfLeftNote">متبقي: ${order.pdf_downloads_left} من ${pdfCap}</span>
           </div>
           <div class="dl-row">
             <a class="btn-secondary ${order.docx_downloads_left <= 0 ? 'disabled' : ''}"
@@ -194,7 +203,7 @@ export function renderOrderPage(order: OrderRow | null, origin: string): string 
                ${order.docx_downloads_left <= 0 ? 'aria-disabled="true" style="opacity:.45;pointer-events:none"' : ''}>
               تحميل Word (DOCX)
             </a>
-            <span class="dl-note" id="docxLeftNote">متبقي: ${order.docx_downloads_left} من 3</span>
+            <span class="dl-note" id="docxLeftNote">متبقي: ${order.docx_downloads_left} من ${docxCap}</span>
           </div>
         </div>
         <a class="btn-secondary" href="/studio?order=${escapeHtml(order.token)}">تعديل بيانات الـ CV</a>
@@ -206,7 +215,7 @@ export function renderOrderPage(order: OrderRow | null, origin: string): string 
         isExpired
           ? `
         <div class="notice-box notice-err">
-          انتهت مهلة الـ 72 ساعة لهذا الطلب. يمكنك إنشاء CV جديد من الاستوديو.
+          انتهت مهلة الـ ${winHours} ساعة لهذا الطلب. يمكنك إنشاء CV جديد من الاستوديو.
         </div>
         <a class="btn-primary" href="/studio">ابدأ CV جديد</a>
       `

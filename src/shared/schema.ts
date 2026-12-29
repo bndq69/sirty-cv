@@ -128,6 +128,36 @@ export const MAX_PDF_DOWNLOADS = 3;
 export const MAX_DOCX_DOWNLOADS = 3;
 export const MAX_PHOTO_BYTES = 500 * 1024; // 500 KB max decoded bytes
 
+export const CAREER_TRACK_IDS = [
+  'fresh',
+  'accounting',
+  'sales',
+  'marketing',
+  'admin_hr',
+  'tech',
+  'engineering',
+  'medical',
+  'operations',
+] as const;
+
+export type CareerTrackKey = (typeof CAREER_TRACK_IDS)[number];
+
+export const CAREER_TRACK_LABELS: Record<CareerTrackKey, { ar: string; en: string }> = {
+  fresh: { ar: 'حديث تخرج / أول وظيفة', en: 'Fresh Graduate / First Job' },
+  accounting: { ar: 'محاسبة ومالية', en: 'Accounting & Finance' },
+  sales: { ar: 'مبيعات وخدمة عملاء', en: 'Sales & Customer Service' },
+  marketing: { ar: 'تسويق وسوشيال ميديا', en: 'Marketing & Social Media' },
+  admin_hr: { ar: 'إداري وموارد بشرية', en: 'Admin, HR & Reception' },
+  tech: { ar: 'برمجة وتقنية (IT)', en: 'Software & IT' },
+  engineering: { ar: 'هندسة (مدني/ميكانيكا/كهرباء)', en: 'Engineering' },
+  medical: { ar: 'طبي وصيدلة', en: 'Medical & Pharmacy' },
+  operations: { ar: 'لوجستيات ومشتريات ومخازن', en: 'Operations, Logistics & Supply Chain' },
+};
+
+export function isValidCareerTrack(value: unknown): value is CareerTrackKey {
+  return typeof value === 'string' && (CAREER_TRACK_IDS as readonly string[]).includes(value);
+}
+
 // Detects Arabic, Arabic Supplement, Arabic Extended, Arabic Presentation Forms
 const ARABIC_RE = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
 
@@ -342,9 +372,26 @@ export function parseLinks(raw: string): string[] {
     .filter(Boolean);
 }
 
-export function buildWhatsAppOrderUrl(trackingUrl: string, name: string, template: TemplateId): string {
+export function normalizeWhatsAppPhone(phone: string): string {
+  let digits = String(phone || '').replace(/\D/g, '');
+  if (!digits) return '';
+  if (digits.startsWith('00')) {
+    digits = digits.slice(2);
+  } else if (/^01\d{9}$/.test(digits)) {
+    digits = `20${digits}`;
+  }
+  return digits.length >= 8 && digits.length <= 18 ? digits : '';
+}
+
+export function buildWhatsAppOrderUrl(
+  trackingUrl: string,
+  name: string,
+  template: TemplateId,
+  whatsappNumber = WHATSAPP_NUMBER,
+): string {
+  const target = normalizeWhatsAppPhone(whatsappNumber) || WHATSAPP_NUMBER;
   const text = `مرحبًا، عملت CV جديد على سيرتي ومحتاج تفعيل الطلب (استخدام مجاني).\nالاسم: ${name}\nالقالب: ${TEMPLATE_LABELS[template].en}\nرابط الطلب: ${trackingUrl}`;
-  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+  return `https://wa.me/${target}?text=${encodeURIComponent(text)}`;
 }
 
 // Default preview CV — built strictly from verified facts shared by Islam Mohamed

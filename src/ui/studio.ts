@@ -2,6 +2,7 @@ import {
   ACCENT_IDS,
   ACCENT_PALETTES,
   DEFAULT_CV,
+  escapeHtml,
   FONT_STYLE_IDS,
   FONT_STYLE_LABELS,
   MAX_PHOTO_BYTES,
@@ -23,15 +24,53 @@ import {
   SKILL_AR_MAP,
   UNIVERSITY_SUGGESTIONS,
 } from '../shared/suggestions';
+import { DEFAULT_SITE_SETTINGS, type SiteSettings } from '../lib/analytics';
 import { BASE_TOKENS_CSS, FONTS_LINK } from './styles';
 
 function safeJson(value: unknown): string {
   return JSON.stringify(value).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 }
 
-export function renderStudioPage(initialTpl: TemplateId, orderToken: string | null, origin: string): string {
+export function renderStudioPage(
+  initialTpl: TemplateId,
+  orderToken: string | null,
+  origin: string,
+  settings: SiteSettings = DEFAULT_SITE_SETTINGS,
+): string {
   const defaultCvJson = safeJson(DEFAULT_CV);
   const labelsJson = safeJson(TEMPLATE_LABELS);
+  const serviceCfgJson = safeJson({
+    acceptingOrders: settings.acceptingOrders,
+    autoApproveOrders: settings.autoApproveOrders,
+    pausedMessageAr: settings.pausedMessageAr,
+    pausedMessageEn: settings.pausedMessageEn,
+    accessWindowHours: settings.accessWindowHours,
+    defaultPdfDownloads: settings.defaultPdfDownloads,
+    defaultDocxDownloads: settings.defaultDocxDownloads,
+  });
+  const hasAnnouncement =
+    settings.announcementEnabled && Boolean(settings.announcementAr.trim() || settings.announcementEn.trim());
+  const annAr = settings.announcementAr.trim() || settings.announcementEn.trim();
+  const annEn = settings.announcementEn.trim() || settings.announcementAr.trim();
+
+  const pdfQ = settings.defaultPdfDownloads;
+  const docxQ = settings.defaultDocxDownloads;
+  const winHours = settings.accessWindowHours;
+  const winAr = winHours % 24 === 0 ? `${winHours / 24} أيام` : `${winHours} ساعة`;
+  const winEn = winHours % 24 === 0 ? `${winHours / 24} days` : `${winHours} hours`;
+  const orderSubAr = settings.autoApproveOrders
+    ? `يتفعّل طلبك تلقائيًا فور الإرسال وتحمّل فورًا (${pdfQ} PDF + ${docxQ} Word لمدة ${winAr}).`
+    : `يتم إنشاء رابط متابعة خاص + رسالة واتساب جاهزة لتفعيل التحميل مجانًا (${pdfQ} PDF + ${docxQ} Word لمدة ${winAr}).`;
+  const orderSubEn = settings.autoApproveOrders
+    ? `Your order activates automatically on submit (${pdfQ} PDF + ${docxQ} Word for ${winEn}).`
+    : `Generates a private tracking link + WhatsApp message for free manual activation (${pdfQ} PDF + ${docxQ} Word for ${winEn}).`;
+  const submitAr = settings.autoApproveOrders
+    ? 'إرسال الطلب والتفعيل الفوري مجانًا'
+    : 'إرسال الطلب وتفعيله مجانًا عبر واتساب';
+  const submitEn = settings.autoApproveOrders
+    ? 'Submit & activate instantly for free'
+    : 'Submit & activate for free on WhatsApp';
+
   const themeCfgJson = safeJson({
     templateIds: TEMPLATE_IDS,
     accentIds: ACCENT_IDS,
@@ -77,6 +116,16 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
   <style>
     ${BASE_TOKENS_CSS}
     body { font-size: 14.5px; line-height: 1.6; }
+    .site-banner {
+      background: var(--accent-soft);
+      border-bottom: 1px solid #B7D4C8;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 16px;
+      text-align: center;
+      line-height: 1.45;
+    }
 
     .studio-bar {
       position: sticky;
@@ -965,6 +1014,7 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
       <button class="lang-btn" id="langBtn" type="button">English</button>
     </div>
   </header>
+  ${hasAnnouncement ? `<div class="site-banner" role="status" data-i18n="banner_text">${escapeHtml(annAr)}</div>` : ''}
 
   <div class="mobile-tabs">
     <div class="mobile-tab-bar">
@@ -1300,19 +1350,20 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
       </div>
 
       <div class="order-box" id="orderBox">
+        <div id="pausedNotice" class="notice-box notice-warn" style="display:none"></div>
         <div class="readiness-row" id="readinessRow"></div>
         <div id="submitErr" class="notice-box notice-err" style="display:none"></div>
         <div class="order-box-top">
           <div class="order-summary">
             <strong id="orderTitle" data-i18n="order_heading">جاهز للنسخة النظيفة؟ (مجانًا حاليًا)</strong>
-            <span id="orderSub" data-i18n="order_sub">يتم إنشاء رابط متابعة خاص + رسالة واتساب جاهزة لتفعيل التحميل مجانًا (3 PDF + 3 Word لمدة 3 أيام).</span>
+            <span id="orderSub" data-i18n="order_sub">${escapeHtml(orderSubAr)}</span>
           </div>
-          <button class="btn-primary" id="submitBtn" type="button" data-i18n="submit_order">إرسال الطلب وتفعيله مجانًا عبر واتساب</button>
+          <button class="btn-primary" id="submitBtn" type="button" data-i18n="submit_order">${escapeHtml(submitAr)}</button>
         </div>
       </div>
 
       <div class="mobile-sticky-cta">
-        <button class="btn-primary" id="mobileSubmitBtn" type="button" data-i18n="submit_order">إرسال الطلب وتفعيله مجانًا عبر واتساب</button>
+        <button class="btn-primary" id="mobileSubmitBtn" type="button" data-i18n="submit_order">${escapeHtml(submitAr)}</button>
       </div>
     </section>
   </main>
@@ -1331,6 +1382,7 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
     const DEFAULT_CV = ${defaultCvJson};
     const TPL_LABELS = ${labelsJson};
     const THEME_CFG = ${themeCfgJson};
+    const SERVICE_CFG = ${serviceCfgJson};
     const EDIT_ORDER_TOKEN = ${safeOrderToken};
     const MAX_PHOTO_BYTES = ${MAX_PHOTO_BYTES};
     const SUG = ${suggestionsPayload};
@@ -1405,8 +1457,9 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
         overflow_warn: 'تنبيه: المحتوى تجاوز حدود صفحة A4 واحدة. اختصر بعض النقاط أو اختر قالب Clean Tech الكثيف.',
         switch_tech_btn: 'بدّل لقالب Clean Tech (يستوعب أكثر)',
         order_heading: 'جاهز للنسخة النظيفة؟ (مجانًا حاليًا)',
-        order_sub: 'يتم إنشاء رابط متابعة خاص + رسالة واتساب جاهزة لتفعيل التحميل مجانًا (3 PDF + 3 Word لمدة 3 أيام).',
-        submit_order: 'إرسال الطلب وتفعيله مجانًا عبر واتساب',
+        order_sub: ${safeJson(orderSubAr)},
+        submit_order: ${safeJson(submitAr)},
+        banner_text: ${safeJson(annAr)},
         save_order: 'حفظ التعديلات على الطلب',
         saving: 'جاري الحفظ...',
         c_col: 'عمود واحد', c_head: 'عناوين قياسية',
@@ -1526,8 +1579,9 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
         overflow_warn: 'Warning: content exceeds one A4 page. Trim bullets or switch to the denser Clean Tech template.',
         switch_tech_btn: 'Switch to Clean Tech (fits more)',
         order_heading: 'Ready for clean exports? (Currently Free)',
-        order_sub: 'Generates a private tracking link + WhatsApp message for free manual activation (3 PDF + 3 Word for 3 days).',
-        submit_order: 'Submit & activate for free on WhatsApp',
+        order_sub: ${safeJson(orderSubEn)},
+        submit_order: ${safeJson(submitEn)},
+        banner_text: ${safeJson(annEn)},
         save_order: 'Save changes to order',
         saving: 'Saving...',
         c_col: 'Single column', c_head: 'Standard headings',
@@ -1594,6 +1648,113 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
     let photoChanged = false;
     let hasArabic = false;
     let toastTimer = 0;
+
+    // Non-PII Studio Telemetry Tracker (never sends CV text or contact details)
+    const SID_KEY = 'seerty_sid';
+    function getOrCreateSid() {
+      try {
+        let existing = sessionStorage.getItem(SID_KEY);
+        if (existing && /^[A-Za-z0-9_-]{12,48}$/.test(existing)) return existing;
+        const arr = new Uint8Array(16);
+        crypto.getRandomValues(arr);
+        existing = Array.from(arr).map((b) => b.toString(16).padStart(2, '0')).join('');
+        sessionStorage.setItem(SID_KEY, existing);
+        return existing;
+      } catch {
+        return 's' + Date.now().toString(36) + Math.floor(Math.random() * 1e8).toString(36);
+      }
+    }
+    const TEL = {
+      sessionId: getOrCreateSid(),
+      startedAt: Date.now(),
+      entryTemplate: tpl,
+      templatesTried: new Set([tpl]),
+      usedQuickFill: false,
+      startedBlank: false,
+      usedTranslit: false,
+      usedSuggestions: false,
+      uploadedPhoto: false,
+      openedPreview: false,
+      hitArabicError: false,
+      hitOverflowWarn: false,
+      maxStep: 1,
+      interactionCount: 0,
+      submitted: false,
+    };
+    let telTimer = 0;
+    function buildTelemetryPayload() {
+      const comp = getCompletion();
+      const completionScore = [comp[2], comp[3], comp[4], comp[5], comp[6]].filter(Boolean).length;
+      const enteredPersonalInfo = Boolean((cv.fullName || '').trim() || (cv.email || '').trim() || (cv.phone || '').trim());
+      const theme = resolveTheme(tpl, cv.style);
+      return {
+        sessionId: TEL.sessionId,
+        durationSec: Math.max(0, Math.round((Date.now() - TEL.startedAt) / 1000)),
+        uiLang: lang,
+        referrer: document.referrer || '',
+        entryTemplate: TEL.entryTemplate,
+        currentTemplate: tpl,
+        templatesTried: Array.from(TEL.templatesTried),
+        accentPicked: (cv.style && cv.style.accent) ? cv.style.accent : 'default',
+        fontPicked: theme.fontId || 'default',
+        careerTrack: selectedTrack,
+        usedQuickFill: TEL.usedQuickFill,
+        startedBlank: TEL.startedBlank,
+        usedTranslit: TEL.usedTranslit,
+        usedSuggestions: TEL.usedSuggestions,
+        uploadedPhoto: TEL.uploadedPhoto || Boolean(photoBase64),
+        openedPreview: TEL.openedPreview,
+        hitArabicError: TEL.hitArabicError,
+        hitOverflowWarn: TEL.hitOverflowWarn,
+        enteredPersonalInfo,
+        isEditMode: Boolean(EDIT_ORDER_TOKEN),
+        maxStep: TEL.maxStep,
+        completionScore,
+        interactionCount: TEL.interactionCount,
+      };
+    }
+    function sendTelemetry(useBeacon) {
+      if (TEL.submitted && !useBeacon) return;
+      const body = JSON.stringify(buildTelemetryPayload());
+      if (useBeacon && navigator.sendBeacon) {
+        try {
+          const blob = new Blob([body], { type: 'application/json' });
+          navigator.sendBeacon('/api/telemetry/studio', blob);
+          return;
+        } catch {}
+      }
+      try {
+        fetch('/api/telemetry/studio', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body,
+          keepalive: Boolean(useBeacon),
+        }).catch(() => {});
+      } catch {}
+    }
+    function trackStudio(flag, bumpCount) {
+      if (flag && flag in TEL) TEL[flag] = true;
+      if (bumpCount !== false) TEL.interactionCount++;
+      if (telTimer) clearTimeout(telTimer);
+      telTimer = setTimeout(() => sendTelemetry(false), 2500);
+    }
+    function syncPausedUi() {
+      const paused = !SERVICE_CFG.acceptingOrders && !EDIT_ORDER_TOKEN;
+      const notice = document.getElementById('pausedNotice');
+      if (notice) {
+        if (paused) {
+          notice.textContent = lang === 'ar' ? SERVICE_CFG.pausedMessageAr : SERVICE_CFG.pausedMessageEn;
+          notice.style.display = 'block';
+        } else {
+          notice.style.display = 'none';
+        }
+      }
+      const blocked = hasArabic || paused;
+      const btn = document.getElementById('submitBtn');
+      const mobBtn = document.getElementById('mobileSubmitBtn');
+      if (btn) btn.disabled = blocked;
+      if (mobBtn) mobBtn.disabled = blocked;
+    }
 
     function clone(v) { return JSON.parse(JSON.stringify(v)); }
     function esc(s) {
@@ -1806,6 +1967,8 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
 
     function goToStep(stepNum, shouldScroll) {
       currentStep = Math.max(1, Math.min(6, stepNum));
+      TEL.maxStep = Math.max(TEL.maxStep, currentStep);
+      trackStudio(null, false);
       if (showAllMode) {
         const card = document.querySelector('.ed-card[data-step="' + currentStep + '"]');
         card?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1821,7 +1984,10 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
     function switchMobileView(view) {
       document.getElementById('workspace').setAttribute('data-view', view);
       document.querySelectorAll('.mob-tab').forEach((x) => x.classList.toggle('active', x.getAttribute('data-view') === view));
-      if (view === 'preview') fitA4();
+      if (view === 'preview') {
+        trackStudio('openedPreview', false);
+        fitA4();
+      }
     }
 
     function renderReadiness() {
@@ -1876,6 +2042,7 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
     function setSelectedTrack(trackId) {
       if (!SUG.tracks.some((t) => t.id === trackId)) return;
       selectedTrack = trackId;
+      trackStudio(null);
       renderTrackGrid();
       renderTrackSelects();
       renderStaticSuggestions();
@@ -1903,6 +2070,7 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
           cv.title = v;
           document.getElementById('f_title').value = v;
           titleChips.querySelectorAll('.chip').forEach((c) => c.classList.toggle('active', c === btn));
+          trackStudio('usedSuggestions');
           renderSummaryPresets();
           renderPreview();
         });
@@ -1922,6 +2090,7 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
           cv.location = v;
           document.getElementById('f_location').value = v;
           cityChips.querySelectorAll('.chip').forEach((c) => c.classList.toggle('active', c === btn));
+          trackStudio('usedSuggestions');
           renderPreview();
         });
       });
@@ -1955,6 +2124,7 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
           const text = fillRole(preset.en, track);
           cv.summary = text;
           document.getElementById('f_summary').value = text;
+          trackStudio('usedSuggestions');
           renderSummaryPresets();
           renderPreview();
         });
@@ -1986,6 +2156,7 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
         else list.push(skill);
         cv.skills[idx].items = list.join(', ');
       }
+      trackStudio('usedSuggestions');
       renderSkillPresetGroups();
       renderSkillsEditor();
       renderPreview();
@@ -2218,6 +2389,7 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
           const ta = expList.querySelector('textarea[data-exp="' + i + '"][data-k="bullets"]');
           if (ta) ta.value = list.join('\\n');
           syncExpBulletActiveStates(i);
+          trackStudio('usedSuggestions');
           renderPreview();
         });
       });
@@ -2349,6 +2521,7 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
             const inp = eduList.querySelector('input[data-edu="' + i + '"][data-k="' + key + '"]');
             if (inp) inp.value = val;
             eduList.querySelectorAll('[' + attr + '="' + i + '"]').forEach((c) => c.classList.toggle('active', c === btn));
+            trackStudio('usedSuggestions');
             renderPreview();
           });
         });
@@ -2426,6 +2599,7 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
       renderThemeBar();
       renderReadiness();
       renderStepper();
+      syncPausedUi();
       fitA4();
     }
 
@@ -2471,6 +2645,7 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
           } else {
             cv.style.accent = picked;
           }
+          trackStudio(null);
           renderThemeBar();
           renderPreview();
         });
@@ -2497,6 +2672,7 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
           } else {
             cv.style.font = fid;
           }
+          trackStudio(null);
           renderThemeBar();
           renderPreview();
         });
@@ -2596,10 +2772,9 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
         if (hit) found = true;
       });
       hasArabic = found;
+      if (found) TEL.hitArabicError = true;
       document.getElementById('arAlert').style.display = found ? 'block' : 'none';
-      document.getElementById('submitBtn').disabled = found;
-      const mobBtn = document.getElementById('mobileSubmitBtn');
-      if (mobBtn) mobBtn.disabled = found;
+      syncPausedUi();
       return found;
     }
 
@@ -2649,6 +2824,7 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
       const pct = Math.min(140, Math.round((h / 1123) * 100));
       document.getElementById('fillPill').textContent = 'A4: ' + pct + '%';
       const over = h > 1112;
+      if (over && !isCvEmpty(cv)) TEL.hitOverflowWarn = true;
       document.getElementById('a4Page').classList.toggle('is-overflowing', over);
       document.getElementById('overflowWarn').style.display = over ? 'block' : 'none';
       document.getElementById('switchTechBtn').style.display = (over && tpl !== 'tech') ? 'inline-flex' : 'none';
@@ -2683,6 +2859,8 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
     function setActiveTemplate(nextTpl, markPicked) {
       if (markPicked) userPickedTpl = true;
       tpl = THEME_CFG.templateIds.includes(nextTpl) ? nextTpl : 'harvard';
+      TEL.templatesTried.add(tpl);
+      if (markPicked) trackStudio(null);
       const sw = document.querySelector('.tpl-switcher');
       document.querySelectorAll('.tpl-btn').forEach((b) => {
         const isAct = b.getAttribute('data-tpl') === tpl;
@@ -2761,6 +2939,7 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
         if (k === 'fullName') updateNameTranslit();
         if (k === 'title') renderSummaryPresets();
         if (k === 'languages') renderLanguagePresetChips();
+        trackStudio(null);
         renderPreview();
       });
     });
@@ -2784,6 +2963,7 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
       if (!sug) return;
       cv.fullName = sug;
       document.getElementById('f_fullName').value = sug;
+      trackStudio('usedTranslit');
       updateNameTranslit();
       renderPreview();
     });
@@ -2817,6 +2997,7 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
       if (!userPickedTpl) {
         setActiveTemplate(track.recommendedTemplate, false);
       }
+      trackStudio('usedQuickFill');
       syncScalarFieldsToForm();
       renderStaticSuggestions();
       renderDynamicEditors();
@@ -2830,6 +3011,7 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
       if (!(cv.education || []).length) {
         cv.education = [{ degree: '', school: '', location: '', dates: '', details: '' }];
       }
+      trackStudio('startedBlank');
       syncScalarFieldsToForm();
       renderStaticSuggestions();
       renderDynamicEditors();
@@ -2847,6 +3029,7 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
     // Add core skills for selected track
     document.getElementById('applyAllSkillsBtn').addEventListener('click', () => {
       const track = getTrack();
+      trackStudio('usedSuggestions');
       track.skillGroups.forEach((grp) => {
         const idx = (cv.skills || []).findIndex((g) => g.category.toLowerCase() === grp.category.toLowerCase());
         const addItems = grp.items.slice(0, 5);
@@ -2984,6 +3167,7 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
         }
         photoBase64 = dataUrl.split(',')[1];
         photoChanged = true;
+        trackStudio('uploadedPhoto');
         updatePhotoUi();
         renderPreview();
       } catch {
@@ -3017,6 +3201,7 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
 
     // Zoom modal
     document.getElementById('zoomBtn').addEventListener('click', () => {
+      trackStudio('openedPreview', false);
       document.getElementById('zoomPage').innerHTML = document.getElementById('a4Page').innerHTML;
       document.getElementById('zoomModal').classList.add('open');
     });
@@ -3031,6 +3216,7 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
     document.getElementById('langBtn').addEventListener('click', () => {
       lang = lang === 'ar' ? 'en' : 'ar';
       localStorage.setItem('seerty_lang', lang);
+      trackStudio(null, false);
       applyLang();
     });
 
@@ -3039,6 +3225,11 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
       const submitErr = document.getElementById('submitErr');
       submitErr.style.display = 'none';
       const d = UI_DICT[lang];
+
+      if (!SERVICE_CFG.acceptingOrders && !EDIT_ORDER_TOKEN) {
+        showSubmitError(lang === 'ar' ? SERVICE_CFG.pausedMessageAr : SERVICE_CFG.pausedMessageEn, null, null);
+        return;
+      }
 
       if (detectArabicAll()) {
         const firstAr = document.querySelector('.editor input.has-ar, .editor textarea.has-ar');
@@ -3062,6 +3253,9 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
 
       try {
         const payload = { template: tpl, cv };
+        if (!EDIT_ORDER_TOKEN) {
+          payload.studioSessionId = TEL.sessionId;
+        }
         if (!EDIT_ORDER_TOKEN || photoChanged) {
           payload.photoBase64 = photoBase64;
           payload.photoMime = photoMime;
@@ -3075,13 +3269,16 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
-          showSubmitError(data.error || (lang === 'ar' ? 'حدث خطأ أثناء الحفظ.' : 'Failed to save order.'), null, null);
+          const msg = (data.paused && lang === 'en' && data.errorEn) ? data.errorEn : (data.error || (lang === 'ar' ? 'حدث خطأ أثناء الحفظ.' : 'Failed to save order.'));
+          showSubmitError(msg, null, null);
           btn.disabled = false;
           const label = EDIT_ORDER_TOKEN ? d.save_order : d.submit_order;
           btn.textContent = label;
           if (mobBtn) { mobBtn.disabled = false; mobBtn.textContent = label; }
           return;
         }
+        TEL.submitted = true;
+        sendTelemetry(true);
         const target = data.trackingPath || ('/order/' + EDIT_ORDER_TOKEN);
         location.href = target;
       } catch {
@@ -3095,6 +3292,11 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
 
     document.getElementById('submitBtn').addEventListener('click', submitOrder);
     document.getElementById('mobileSubmitBtn').addEventListener('click', submitOrder);
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') sendTelemetry(true);
+    });
+    window.addEventListener('pagehide', () => sendTelemetry(true));
 
     // ResizeObserver for crisp centered A4 scaling (scheduled via rAF to avoid loop warnings)
     let fitRaf = 0;
@@ -3145,6 +3347,7 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
       syncScalarFieldsToForm();
       applyLang();
       setActiveTemplate(tpl, false);
+      setTimeout(() => sendTelemetry(false), 1000);
     })();
   </script>
 </body>

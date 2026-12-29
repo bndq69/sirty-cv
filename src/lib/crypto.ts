@@ -20,6 +20,17 @@ export async function timingSafeEqualStrings(a: string, b: string): Promise<bool
   return crypto.subtle.timingSafeEqual(hashA, hashB);
 }
 
+export async function hashVisitorId(ip: string, userAgent: string, secretSalt: string): Promise<string> {
+  const input = `seerty-visitor-v1|${secretSalt}|${ip}|${userAgent}`;
+  const digest = await crypto.subtle.digest('SHA-256', enc.encode(input));
+  const bytes = new Uint8Array(digest);
+  let hex = '';
+  for (let i = 0; i < 8; i++) {
+    hex += bytes[i].toString(16).padStart(2, '0');
+  }
+  return hex;
+}
+
 async function importHmacKey(secret: string): Promise<CryptoKey> {
   return crypto.subtle.importKey(
     'raw',

@@ -1,13 +1,36 @@
-import { DEFAULT_CV } from '../shared/schema';
+import { DEFAULT_CV, escapeHtml } from '../shared/schema';
 import { renderCvHtml } from '../shared/cv-render';
+import { DEFAULT_SITE_SETTINGS, type SiteSettings } from '../lib/analytics';
 import { BASE_TOKENS_CSS, FONTS_LINK } from './styles';
 
-export function renderLandingPage(origin: string): string {
+export function renderLandingPage(origin: string, settings: SiteSettings = DEFAULT_SITE_SETTINGS): string {
   const miniHarvard = renderCvHtml(DEFAULT_CV, 'harvard', null);
   const miniTech = renderCvHtml(DEFAULT_CV, 'tech', null);
   const miniModern = renderCvHtml(DEFAULT_CV, 'modern', null);
   const miniExecutive = renderCvHtml(DEFAULT_CV, 'executive', null);
   const miniSwiss = renderCvHtml(DEFAULT_CV, 'swiss', null);
+
+  const pdfQ = settings.defaultPdfDownloads;
+  const docxQ = settings.defaultDocxDownloads;
+  const totalQ = pdfQ + docxQ;
+  const winHours = settings.accessWindowHours;
+  const winAr = winHours % 24 === 0 ? `${winHours / 24} أيام` : `${winHours} ساعة`;
+  const winEn = winHours % 24 === 0 ? `${winHours / 24} days` : `${winHours} hours`;
+
+  const hasAnnouncement =
+    settings.announcementEnabled && Boolean(settings.announcementAr.trim() || settings.announcementEn.trim());
+  const annAr = settings.announcementAr.trim() || settings.announcementEn.trim();
+  const annEn = settings.announcementEn.trim() || settings.announcementAr.trim();
+
+  const heroNoteAr = settings.autoApproveOrders
+    ? `الأداة مجانية حاليًا بالكامل — بعد إنهاء سيرتك يتفعّل طلبك تلقائيًا فور الإرسال (${pdfQ} PDF + ${docxQ} Word لمدة ${winAr}).`
+    : `الأداة مجانية حاليًا بالكامل — بعد إنهاء سيرتك أرسل رابط الطلب على واتساب ليتم تفعيل التحميل مجانًا (${pdfQ} PDF + ${docxQ} Word لمدة ${winAr}).`;
+  const heroNoteEn = settings.autoApproveOrders
+    ? `Currently 100% free — submitting activates your downloads instantly (${pdfQ} PDF + ${docxQ} Word for ${winEn}).`
+    : `Currently 100% free to use — finish your CV, send your order link on WhatsApp for free manual activation, and edit/download for ${winEn} (${pdfQ} PDF + ${docxQ} Word).`;
+
+  const s3dAr = `معك ${winHours} ساعة من وقت التفعيل للتعديل وتنزيل حتى ${pdfQ} نسخ PDF و${docxQ} نسخ Word (${totalQ} إجمالًا)، ثم تُحذف بياناتك تلقائيًا لحماية خصوصيتك.`;
+  const s3dEn = `Get ${winHours} hours after activation to edit and download up to ${pdfQ} PDF + ${docxQ} Word files (${totalQ} total), then data auto-deletes for privacy.`;
 
   const jsonLd = JSON.stringify({
     '@context': 'https://schema.org',
@@ -59,6 +82,17 @@ export function renderLandingPage(origin: string): string {
     .header-right { display: flex; align-items: center; gap: 18px; }
     .nav-link { font-size: 14px; color: var(--muted); text-decoration: none; font-weight: 500; }
     .nav-link:hover { color: var(--ink); }
+
+    .site-banner {
+      background: var(--accent-soft);
+      border-bottom: 1px solid #B7D4C8;
+      color: var(--accent);
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 9px 16px;
+      text-align: center;
+      line-height: 1.5;
+    }
 
     .hero { padding-block: 44px 48px; border-bottom: 1px solid var(--line); }
     .hero-inner { max-width: 68ch; }
@@ -225,6 +259,7 @@ export function renderLandingPage(origin: string): string {
       </div>
     </div>
   </header>
+  ${hasAnnouncement ? `<div class="site-banner" role="status" data-i18n="banner_text">${escapeHtml(annAr)}</div>` : ''}
 
   <main>
     <section class="hero">
@@ -237,7 +272,7 @@ export function renderLandingPage(origin: string): string {
             <a class="btn-primary" href="/studio" data-i18n="hero_cta">ابدأ عمل الـ CV مجانًا</a>
             <a class="quiet-link" href="#templates" data-i18n="hero_secondary">شاهد القوالب الخمسة</a>
           </div>
-          <p class="hero-note" data-i18n="hero_note">الأداة مجانية حاليًا بالكامل — بعد إنهاء سيرتك أرسل رابط الطلب على واتساب ليتم تفعيل التحميل مجانًا (3 PDF + 3 Word لمدة 3 أيام).</p>
+          <p class="hero-note" data-i18n="hero_note">${escapeHtml(heroNoteAr)}</p>
         </div>
       </div>
     </section>
@@ -306,8 +341,8 @@ export function renderLandingPage(origin: string): string {
           <div class="step-row">
             <span class="step-num">03</span>
             <div>
-              <h3 data-i18n="s3_t">عدّل وحمّل PDF وWord لمدة 3 أيام</h3>
-              <p data-i18n="s3_d">معك 72 ساعة من وقت التفعيل للتعديل وتنزيل حتى 3 نسخ PDF و3 نسخ Word (6 إجمالًا)، ثم تُحذف بياناتك تلقائيًا لحماية خصوصيتك.</p>
+              <h3 data-i18n="s3_t">${escapeHtml(`عدّل وحمّل PDF وWord لمدة ${winAr}`)}</h3>
+              <p data-i18n="s3_d">${escapeHtml(s3dAr)}</p>
             </div>
           </div>
         </div>
@@ -326,13 +361,14 @@ export function renderLandingPage(origin: string): string {
     const DICT = {
       ar: {
         dir: 'rtl', btn: 'English',
+        banner_text: ${JSON.stringify(annAr).replace(/</g, '\\u003c')},
         nav_tpls: 'القوالب', nav_how: 'الطريقة',
         hero_kicker: 'مقاس A4 في صفحة واحدة • 5 قوالب إنجليزية متوافقة مع أنظمة التوظيف (ATS)',
         hero_title: 'سيرة ذاتية نظيفة تقرأها أنظمة التوظيف والمديرون بسهولة.',
         hero_desc: 'اختر مجالك واستخدم اقتراحات إنجليزية جاهزة بترجمة عربية لكل خانة — بدون تعقيد أو حيرة. بدّل بين 5 قوالب بهويات مختلفة مع 6 ألوان رسمية و3 أنماط خطوط، وبعد التفعيل المجاني عبر واتساب حمّل PDF وWord نظيفين بدون علامة مائية.',
         hero_cta: 'ابدأ عمل الـ CV مجانًا',
         hero_secondary: 'شاهد القوالب الخمسة',
-        hero_note: 'الأداة مجانية حاليًا بالكامل — بعد إنهاء سيرتك أرسل رابط الطلب على واتساب ليتم تفعيل التحميل مجانًا (3 PDF + 3 Word لمدة 3 أيام).',
+        hero_note: ${JSON.stringify(heroNoteAr).replace(/</g, '\\u003c')},
         tpl_title: '5 قوالب رسمية واضحة لأنظمة التوظيف (ATS)',
         tpl_sub: 'عمود واحد بالكامل، عناوين قياسية، نص قابل للتحديد في PDF وWord — ومع إمكانية تعديل اللون ونوع الخط ضمن خيارات رسمية مضبوطة.',
         tpl_harvard: 'توسيط رسمي بخط كلاسيكي متزن وفواصل واضحة — مناسب للمحاسبة والبنوك والاستشارات والوظائف التقليدية.',
@@ -346,20 +382,21 @@ export function renderLandingPage(origin: string): string {
         s1_d: 'خطوات بسيطة مع اقتراحات إنجليزية جاهزة بترجمة عربية لكل خانة، وتحويل ذكي للاسم من العربي للإنجليزي، مع حفظ تلقائي في متصفحك.',
         s2_t: 'أرسل الطلب للتفعيل المجاني عبر واتساب',
         s2_d: 'الاستخدام مجاني حاليًا — بعد إرسال الطلب يُنشأ لك رابط متابعة خاص وسري؛ أرسله على واتساب ليتم تفعيل التحميل لك مباشرة بدون أي رسوم.',
-        s3_t: 'عدّل وحمّل PDF وWord لمدة 3 أيام',
-        s3_d: 'معك 72 ساعة من وقت التفعيل للتعديل وتنزيل حتى 3 نسخ PDF و3 نسخ Word (6 إجمالًا)، ثم تُحذف بياناتك تلقائيًا لحماية خصوصيتك.',
+        s3_t: ${JSON.stringify(`عدّل وحمّل PDF وWord لمدة ${winAr}`).replace(/</g, '\\u003c')},
+        s3_d: ${JSON.stringify(s3dAr).replace(/</g, '\\u003c')},
         footer_copy: 'سيرتي (Seerty) — البيانات تُحذف تلقائيًا بعد انتهاء الصلاحية.',
         footer_by: 'تطوير إسلام محمد',
       },
       en: {
         dir: 'ltr', btn: 'العربية',
+        banner_text: ${JSON.stringify(annEn).replace(/</g, '\\u003c')},
         nav_tpls: 'Templates', nav_how: 'How it works',
         hero_kicker: 'Single-page A4 • 5 English ATS-ready templates',
         hero_title: 'A clean resume that recruiters and ATS software read effortlessly.',
         hero_desc: 'Pick your career field and tap ready English suggestions explained in Arabic — no guesswork. Switch between 5 distinct templates with 6 curated colors and 3 font styles, then get free WhatsApp activation for clean PDF and Word downloads.',
         hero_cta: 'Build your CV for free',
         hero_secondary: 'View 5 templates',
-        hero_note: 'Currently 100% free to use — finish your CV, send your order link on WhatsApp for free manual activation, and edit/download for 3 days (3 PDF + 3 Word).',
+        hero_note: ${JSON.stringify(heroNoteEn).replace(/</g, '\\u003c')},
         tpl_title: '5 distinct templates built for ATS clarity',
         tpl_sub: 'Strict single-column body, standard headings, and selectable text in PDF and Word — with controlled accent color and font customization.',
         tpl_harvard: 'Centered serif authority with crisp black rules — ideal for finance, accounting, consulting, and classic roles.',
@@ -373,8 +410,8 @@ export function renderLandingPage(origin: string): string {
         s1_d: 'Guided steps with ready English suggestions translated into Arabic, smart Arabic-to-English name helper, and automatic browser drafts.',
         s2_t: 'Submit & activate for free on WhatsApp',
         s2_d: 'Currently free — submitting creates a private tracking link. Send it on WhatsApp and your downloads will be activated manually at no cost.',
-        s3_t: 'Edit & download for 3 days',
-        s3_d: 'Get 72 hours after activation to edit and download up to 3 PDF + 3 Word files (6 total), then data auto-deletes for privacy.',
+        s3_t: ${JSON.stringify(`Edit & download for ${winEn}`).replace(/</g, '\\u003c')},
+        s3_d: ${JSON.stringify(s3dEn).replace(/</g, '\\u003c')},
         footer_copy: 'Seerty — data auto-deletes after expiration.',
         footer_by: 'Built by Islam Mohamed',
       }
