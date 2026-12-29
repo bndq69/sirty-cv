@@ -1,4 +1,20 @@
-export type TemplateId = 'harvard' | 'tech' | 'modern';
+export type TemplateId = 'harvard' | 'tech' | 'modern' | 'executive' | 'swiss';
+export type AccentId = 'ink' | 'emerald' | 'navy' | 'burgundy' | 'slate' | 'espresso';
+export type FontStyleId = 'default' | 'serif' | 'sans' | 'hybrid';
+
+export interface CVStyleConfig {
+  accent?: AccentId;
+  font?: FontStyleId;
+}
+
+export interface AccentPalette {
+  id: AccentId;
+  hex: string;
+  softHex: string;
+  borderHex: string;
+  ar: string;
+  en: string;
+}
 
 export interface ExperienceItem {
   role: string;
@@ -43,18 +59,70 @@ export interface CVData {
   skills: SkillGroup[];
   certifications: string[];
   languages: string;
+  style?: CVStyleConfig;
 }
 
-export const TEMPLATE_IDS: readonly TemplateId[] = ['harvard', 'tech', 'modern'] as const;
+export const TEMPLATE_IDS: readonly TemplateId[] = ['harvard', 'tech', 'modern', 'executive', 'swiss'] as const;
 
 export const TEMPLATE_LABELS: Record<TemplateId, { en: string; ar: string }> = {
   harvard: { en: 'Harvard Classic', ar: 'هارفارد كلاسيك' },
   tech: { en: 'Clean Tech', ar: 'كلين تك (Jake)' },
   modern: { en: 'Minimalist Modern', ar: 'مينيمال مودرن' },
+  executive: { en: 'Executive Banner', ar: 'التنفيذي (بانر)' },
+  swiss: { en: 'Swiss Corporate', ar: 'السويسري المقسّم' },
 };
 
+export const ACCENT_IDS: readonly AccentId[] = ['ink', 'emerald', 'navy', 'burgundy', 'slate', 'espresso'] as const;
+export const FONT_STYLE_IDS: readonly FontStyleId[] = ['default', 'serif', 'sans', 'hybrid'] as const;
+
+export const ACCENT_PALETTES: Record<AccentId, AccentPalette> = {
+  ink: { id: 'ink', hex: '#111111', softHex: '#F2F2F0', borderHex: '#D0D0CC', ar: 'فحمي رسمي', en: 'Classic Ink' },
+  emerald: { id: 'emerald', hex: '#1B5E4A', softHex: '#EBF3F0', borderHex: '#C5DDD4', ar: 'زمردي', en: 'Emerald' },
+  navy: { id: 'navy', hex: '#1E3A5F', softHex: '#EDF2F7', borderHex: '#C8D6E5', ar: 'كحلي تنفيذي', en: 'Executive Navy' },
+  burgundy: { id: 'burgundy', hex: '#7C2D3A', softHex: '#F7EFF0', borderHex: '#DFC5C9', ar: 'نبيتي هادئ', en: 'Burgundy' },
+  slate: { id: 'slate', hex: '#334155', softHex: '#F1F5F9', borderHex: '#CBD5E1', ar: 'رمادي أزرق', en: 'Corporate Slate' },
+  espresso: { id: 'espresso', hex: '#5C4033', softHex: '#F5F0ED', borderHex: '#DFD1C9', ar: 'بني دافئ', en: 'Warm Espresso' },
+};
+
+export const FONT_STYLE_LABELS: Record<FontStyleId, { en: string; ar: string }> = {
+  default: { en: 'Template default', ar: 'افتراضي القالب' },
+  serif: { en: 'Classic Serif', ar: 'كلاسيك Serif' },
+  sans: { en: 'Clean Sans', ar: 'عصري Sans' },
+  hybrid: { en: 'Editorial Hybrid', ar: 'متوازن Hybrid' },
+};
+
+export const TEMPLATE_DEFAULT_ACCENT: Record<TemplateId, AccentId> = {
+  harvard: 'ink',
+  tech: 'ink',
+  modern: 'emerald',
+  executive: 'navy',
+  swiss: 'burgundy',
+};
+
+export function isValidAccent(value: unknown): value is AccentId {
+  return typeof value === 'string' && (ACCENT_IDS as readonly string[]).includes(value);
+}
+
+export function isValidFontStyle(value: unknown): value is FontStyleId {
+  return typeof value === 'string' && (FONT_STYLE_IDS as readonly string[]).includes(value);
+}
+
+export function resolveCvTheme(
+  template: TemplateId,
+  style?: CVStyleConfig,
+): { accentId: AccentId; palette: AccentPalette; fontId: FontStyleId } {
+  const accentId: AccentId =
+    style && isValidAccent(style.accent) ? style.accent : TEMPLATE_DEFAULT_ACCENT[template];
+  const fontId: FontStyleId =
+    style && isValidFontStyle(style.font) ? style.font : 'default';
+  return {
+    accentId,
+    palette: ACCENT_PALETTES[accentId],
+    fontId,
+  };
+}
+
 export const WHATSAPP_NUMBER = '201069160401';
-export const PRICE_EGP = 100;
 export const ACCESS_WINDOW_MS = 72 * 60 * 60 * 1000; // 72 hours (3 days)
 export const MAX_PDF_DOWNLOADS = 3;
 export const MAX_DOCX_DOWNLOADS = 3;
@@ -223,6 +291,16 @@ export function validateCvInput(raw: unknown): { ok: true; data: CVData } | { ok
     languages: asTrimmedString(obj.languages, 200),
   };
 
+  if (obj.style && typeof obj.style === 'object') {
+    const rawStyle = obj.style as Record<string, unknown>;
+    const styleOut: CVStyleConfig = {};
+    if (isValidAccent(rawStyle.accent)) styleOut.accent = rawStyle.accent;
+    if (isValidFontStyle(rawStyle.font)) styleOut.font = rawStyle.font;
+    if (styleOut.accent || styleOut.font) {
+      cv.style = styleOut;
+    }
+  }
+
   if (!cv.fullName) {
     return { ok: false, error: 'Full name is required.' };
   }
@@ -259,7 +337,7 @@ export function parseLinks(raw: string): string[] {
 }
 
 export function buildWhatsAppOrderUrl(trackingUrl: string, name: string, template: TemplateId): string {
-  const text = `مرحبًا، طلبت CV جديد من سيرتي.\nالاسم: ${name}\nالقالب: ${TEMPLATE_LABELS[template].en}\nرابط الطلب: ${trackingUrl}\nالسعر: ${PRICE_EGP} جنيه`;
+  const text = `مرحبًا، عملت CV جديد على سيرتي ومحتاج تفعيل الطلب (استخدام مجاني).\nالاسم: ${name}\nالقالب: ${TEMPLATE_LABELS[template].en}\nرابط الطلب: ${trackingUrl}`;
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
 }
 

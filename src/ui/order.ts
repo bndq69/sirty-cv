@@ -1,7 +1,6 @@
 import {
   buildWhatsAppOrderUrl,
   escapeHtml,
-  PRICE_EGP,
   TEMPLATE_LABELS,
   type CVData,
   type TemplateId,
@@ -26,7 +25,7 @@ export function renderOrderPage(order: OrderRow | null, origin: string): string 
   <header class="site-header"><div class="container header-inner"><a class="brand" href="/"><span class="brand-ar">سيرتي</span><span class="brand-en">Seerty</span></a></div></header>
   <main class="container"><div class="empty-wrap">
     <h1>الرابط غير موجود أو انتهت صلاحيته</h1>
-    <p style="color:var(--muted)">الطلبات غير المدفوعة تُحذف بعد 3 أيام، والطلبات المفعّلة تُحذف تلقائيًا بعد انتهاء مهلة الـ 72 ساعة.</p>
+    <p style="color:var(--muted)">الطلبات غير المفعّلة تُحذف بعد 3 أيام، والطلبات المفعّلة تُحذف تلقائيًا بعد انتهاء مهلة الـ 72 ساعة.</p>
     <a class="btn-primary" href="/studio">ابدأ CV جديد</a>
   </div></main>
 </body>
@@ -150,10 +149,11 @@ export function renderOrderPage(order: OrderRow | null, origin: string): string 
       ${
         order.status === 'pending'
           ? `
-        <div class="notice-box notice-warn">
-          احتفظ بهذا الرابط الخاص. بعد إرسال رسالة واتساب ودفع ${PRICE_EGP} جنيه سيتم التفعيل هنا مباشرة وإظهار أزرار تحميل PDF وWord بدون علامة مائية.
+        <div class="notice-box notice-ok">
+          الأداة مجانية حاليًا! احتفظ بهذا الرابط الخاص، واضغط زر واتساب بالأسفل لإرسال رسالة التفعيل الجاهزة؛ وبمجرد تفعيل طلبك اضغط «تحديث حالة الطلب» لتظهر أزرار تحميل PDF وWord بدون علامة مائية.
         </div>
-        <a class="btn-wa" href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer">إرسال الطلب على واتساب (${PRICE_EGP} جنيه)</a>
+        <a class="btn-wa" href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer">إرسال الطلب للتفعيل المجاني عبر واتساب</a>
+        <button class="btn-secondary" id="refreshStatusBtn" type="button">تحديث حالة الطلب</button>
         <a class="btn-secondary" href="/studio?order=${escapeHtml(order.token)}">تعديل البيانات قبل التفعيل</a>
       `
           : ''
@@ -251,6 +251,10 @@ export function renderOrderPage(order: OrderRow | null, origin: string): string 
       } catch {
         orderLink.select();
       }
+    });
+
+    document.getElementById('refreshStatusBtn')?.addEventListener('click', () => {
+      location.reload();
     });
 
     // Refresh counters softly after user clicks a download link

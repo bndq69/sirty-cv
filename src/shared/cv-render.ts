@@ -1,4 +1,4 @@
-import { escapeHtml, parseLinks, type CVData, type TemplateId } from './schema';
+import { escapeHtml, parseLinks, resolveCvTheme, type CVData, type TemplateId } from './schema';
 
 export function buildContactLine(cv: CVData): string {
   return [cv.location, cv.phone, cv.email].map((s) => s.trim()).filter(Boolean).join('  |  ');
@@ -10,16 +10,19 @@ export function buildLinksLine(cv: CVData): string {
 
 export function renderCvHtml(cv: CVData, template: TemplateId, photoDataUrl?: string | null): string {
   const esc = escapeHtml;
+  const { palette, fontId } = resolveCvTheme(template, cv.style);
   const contact = buildContactLine(cv);
   const links = buildLinksLine(cv);
+  const styleAttr = `--cv-accent:${palette.hex};--cv-soft:${palette.softHex};--cv-rule:${palette.borderHex};`;
+  const fontCls = fontId !== 'default' ? ` cv-font-${fontId}` : '';
 
   const photoHtml = photoDataUrl
     ? `<img class="cv-photo" src="${esc(photoDataUrl)}" alt="Profile photo" />`
     : '';
 
-  const headerHtml =
-    template === 'modern'
-      ? `
+  let headerHtml = '';
+  if (template === 'executive') {
+    headerHtml = `
       <header class="cv-header">
         <div class="cv-header-inner">
           <div class="cv-header-text">
@@ -30,8 +33,43 @@ export function renderCvHtml(cv: CVData, template: TemplateId, photoDataUrl?: st
           </div>
           ${photoHtml}
         </div>
-      </header>`
-      : `
+      </header>`;
+  } else if (template === 'swiss') {
+    const stackLines = [cv.location, cv.phone, cv.email, ...parseLinks(cv.links)]
+      .map((s) => s.trim())
+      .filter(Boolean);
+    headerHtml = `
+      <header class="cv-header">
+        <div class="cv-header-inner">
+          <div class="cv-swiss-left">
+            ${photoHtml}
+            <div class="cv-header-text">
+              <h1 class="cv-name">${esc(cv.fullName || 'Your Name')}</h1>
+              ${cv.title ? `<p class="cv-role-line">${esc(cv.title)}</p>` : ''}
+            </div>
+          </div>
+          ${
+            stackLines.length
+              ? `<div class="cv-contact-stack">${stackLines.map((line) => `<p class="cv-contact">${esc(line)}</p>`).join('')}</div>`
+              : ''
+          }
+        </div>
+      </header>`;
+  } else if (template === 'modern') {
+    headerHtml = `
+      <header class="cv-header">
+        <div class="cv-header-inner">
+          <div class="cv-header-text">
+            <h1 class="cv-name">${esc(cv.fullName || 'Your Name')}</h1>
+            ${cv.title ? `<p class="cv-role-line">${esc(cv.title)}</p>` : ''}
+            ${contact ? `<p class="cv-contact">${esc(contact)}</p>` : ''}
+            ${links ? `<p class="cv-contact cv-links">${esc(links)}</p>` : ''}
+          </div>
+          ${photoHtml}
+        </div>
+      </header>`;
+  } else {
+    headerHtml = `
       <header class="cv-header">
         <div class="cv-header-inner">
           ${photoHtml}
@@ -43,6 +81,7 @@ export function renderCvHtml(cv: CVData, template: TemplateId, photoDataUrl?: st
           </div>
         </div>
       </header>`;
+  }
 
   const summaryHtml = cv.summary
     ? `
@@ -155,10 +194,13 @@ export function renderCvHtml(cv: CVData, template: TemplateId, photoDataUrl?: st
       </section>`
       : '';
 
-  return `<div class="cv-sheet tpl-${template}">${headerHtml}${summaryHtml}${expHtml}${projHtml}${eduHtml}${skillsHtml}${certsLangHtml}</div>`;
+  const bodySections = `${summaryHtml}${expHtml}${projHtml}${eduHtml}${skillsHtml}${certsLangHtml}`;
+  const bodyWrap = template === 'executive' ? `<div class="cv-body">${bodySections}</div>` : bodySections;
+
+  return `<div class="cv-sheet tpl-${template}${fontCls}" style="${styleAttr}">${headerHtml}${bodyWrap}</div>`;
 }
 
-// Single source of truth for CV template CSS (used in Studio, Zoom modal, and Order tracking preview)
+// Single source of truth for CV template CSS (used in Landing, Studio, Zoom modal, and Order tracking preview)
 export const CV_TEMPLATES_CSS = `
 .cv-sheet {
   position: relative;
@@ -209,7 +251,7 @@ export const CV_TEMPLATES_CSS = `
   text-align: center;
   margin-bottom: 13px;
   padding-bottom: 10px;
-  border-bottom: 1.4px solid #111111;
+  border-bottom: 1.4px solid var(--cv-accent, #111111);
 }
 .tpl-harvard .cv-header-inner {
   display: flex;
@@ -244,9 +286,9 @@ export const CV_TEMPLATES_CSS = `
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.09em;
-  border-bottom: 1px solid #111111;
+  border-bottom: 1px solid var(--cv-accent, #111111);
   padding-bottom: 2px;
-  color: #0D0D0D;
+  color: var(--cv-accent, #0D0D0D);
 }
 .tpl-harvard .cv-entry { margin-bottom: 8px; }
 .tpl-harvard .cv-entry:last-child { margin-bottom: 0; }
@@ -254,7 +296,7 @@ export const CV_TEMPLATES_CSS = `
 .tpl-harvard .cv-entry-org { font-style: italic; color: #222; font-size: 13.2px; margin-bottom: 1px; }
 .tpl-harvard .cv-stack { font-style: italic; font-weight: 400; }
 .tpl-harvard .cv-date { font-size: 12.4px; color: #222; }
-.tpl-harvard .cv-photo { border-radius: 2px; }
+.tpl-harvard .cv-photo { border-radius: 2px; border-color: var(--cv-rule, #D4D4D4); }
 
 /* TEMPLATE 2: CLEAN TECH / JAKE'S */
 .tpl-tech {
@@ -264,13 +306,19 @@ export const CV_TEMPLATES_CSS = `
   line-height: 1.32;
   color: #0A0A0A;
 }
-.tpl-tech .cv-header { margin-bottom: 11px; text-align: center; }
+.tpl-tech .cv-header {
+  margin-bottom: 11px;
+  text-align: center;
+  border-bottom: 1px solid var(--cv-accent, #111111);
+  padding-bottom: 7px;
+}
 .tpl-tech .cv-header-inner {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 16px;
 }
+.tpl-tech .cv-header .cv-header-text { width: 100%; }
 .tpl-tech .cv-name {
   margin: 0;
   font-size: 25px;
@@ -283,7 +331,7 @@ export const CV_TEMPLATES_CSS = `
   font-family: 'IBM Plex Sans', Arial, sans-serif;
   font-size: 11.4px;
   font-weight: 600;
-  color: #333;
+  color: var(--cv-accent, #333333);
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -292,8 +340,6 @@ export const CV_TEMPLATES_CSS = `
   font-size: 10.6px;
   color: #262626;
 }
-.tpl-tech .cv-header .cv-header-text { width: 100%; }
-.tpl-tech .cv-header { border-bottom: 1px solid #111; padding-bottom: 7px; }
 .tpl-tech .cv-sec { margin-bottom: 10px; }
 .tpl-tech .cv-sec-title {
   margin: 0 0 5px;
@@ -301,7 +347,8 @@ export const CV_TEMPLATES_CSS = `
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  border-bottom: 0.9px solid #111;
+  color: var(--cv-accent, #0A0A0A);
+  border-bottom: 0.9px solid var(--cv-accent, #111111);
   padding-bottom: 1.5px;
 }
 .tpl-tech .cv-entry { margin-bottom: 7px; }
@@ -312,7 +359,7 @@ export const CV_TEMPLATES_CSS = `
 .tpl-tech .cv-date { font-size: 11.2px; font-style: italic; color: #222; }
 .tpl-tech .cv-bullets { padding-left: 16px; }
 .tpl-tech .cv-bullets li { margin-bottom: 2px; }
-.tpl-tech .cv-photo { width: 64px; height: 64px; border-radius: 2px; }
+.tpl-tech .cv-photo { width: 64px; height: 64px; border-radius: 2px; border-color: var(--cv-rule, #D4D4D4); }
 
 /* TEMPLATE 3: MINIMALIST MODERN */
 .tpl-modern {
@@ -325,7 +372,7 @@ export const CV_TEMPLATES_CSS = `
 .tpl-modern .cv-header {
   margin-bottom: 14px;
   padding-left: 14px;
-  border-left: 4px solid #1B5E4A;
+  border-left: 4px solid var(--cv-accent, #1B5E4A);
 }
 .tpl-modern .cv-header-inner {
   display: flex;
@@ -346,7 +393,7 @@ export const CV_TEMPLATES_CSS = `
   margin: 4px 0 5px;
   font-size: 12.8px;
   font-weight: 600;
-  color: #1B5E4A;
+  color: var(--cv-accent, #1B5E4A);
 }
 .tpl-modern .cv-contact {
   font-size: 10.8px;
@@ -360,17 +407,196 @@ export const CV_TEMPLATES_CSS = `
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  color: #1B5E4A;
-  border-bottom: 1px solid #D5E2DD;
+  color: var(--cv-accent, #1B5E4A);
+  border-bottom: 1px solid var(--cv-rule, #D5E2DD);
   padding-bottom: 2.5px;
 }
 .tpl-modern .cv-entry { margin-bottom: 9px; }
 .tpl-modern .cv-entry:last-child { margin-bottom: 0; }
 .tpl-modern .cv-entry-title { font-weight: 700; font-size: 12.2px; color: #111827; }
 .tpl-modern .cv-entry-org { font-size: 11.4px; color: #4B5563; font-weight: 500; margin-bottom: 1.5px; }
-.tpl-modern .cv-stack { font-size: 10.8px; color: #1B5E4A; font-weight: 600; }
+.tpl-modern .cv-stack { font-size: 10.8px; color: var(--cv-accent, #1B5E4A); font-weight: 600; }
 .tpl-modern .cv-date { font-size: 10.8px; font-weight: 600; color: #6B7280; }
 .tpl-modern .cv-bullets { padding-left: 15px; color: #242B33; }
 .tpl-modern .cv-bullets li { margin-bottom: 2px; }
-.tpl-modern .cv-photo { width: 70px; height: 70px; border-radius: 6px; border-color: #D5E2DD; }
+.tpl-modern .cv-photo { width: 70px; height: 70px; border-radius: 6px; border-color: var(--cv-rule, #D5E2DD); }
+
+/* TEMPLATE 4: EXECUTIVE BANNER (Full-bleed header + tinted section bands) */
+.tpl-executive {
+  font-family: 'Plus Jakarta Sans', 'Inter', Arial, sans-serif;
+  padding: 0;
+  font-size: 11.8px;
+  line-height: 1.38;
+  color: #181C20;
+}
+.tpl-executive .cv-header {
+  background: var(--cv-accent, #1E3A5F);
+  color: #FFFFFF;
+  padding: 28px 48px 22px;
+  margin-bottom: 0;
+}
+.tpl-executive .cv-header-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+}
+.tpl-executive .cv-header-text { text-align: left; min-width: 0; }
+.tpl-executive .cv-name {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: #FFFFFF;
+  line-height: 1.12;
+}
+.tpl-executive .cv-role-line {
+  margin: 4px 0 7px;
+  font-size: 12.2px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.9);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.tpl-executive .cv-contact {
+  font-size: 10.6px;
+  color: rgba(255, 255, 255, 0.86);
+  line-height: 1.45;
+}
+.tpl-executive .cv-photo {
+  width: 72px;
+  height: 72px;
+  border-radius: 4px;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+}
+.tpl-executive .cv-body {
+  padding: 18px 48px 34px;
+}
+.tpl-executive .cv-sec { margin-bottom: 11px; }
+.tpl-executive .cv-sec-title {
+  margin: 0 0 6.5px;
+  font-size: 10.8px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  color: var(--cv-accent, #1E3A5F);
+  background: var(--cv-soft, #EDF2F7);
+  border-left: 3.5px solid var(--cv-accent, #1E3A5F);
+  padding: 4px 10px;
+}
+.tpl-executive .cv-entry { margin-bottom: 8px; }
+.tpl-executive .cv-entry:last-child { margin-bottom: 0; }
+.tpl-executive .cv-entry-title { font-weight: 700; font-size: 12.1px; color: #111827; }
+.tpl-executive .cv-entry-org { font-size: 11.2px; color: #4B5563; font-weight: 600; margin-bottom: 1.5px; }
+.tpl-executive .cv-stack { font-size: 10.6px; color: var(--cv-accent, #1E3A5F); font-weight: 600; }
+.tpl-executive .cv-date { font-size: 10.6px; font-weight: 700; color: var(--cv-accent, #1E3A5F); }
+.tpl-executive .cv-bullets { padding-left: 16px; color: #242B33; }
+.tpl-executive .cv-bullets li { margin-bottom: 2px; }
+
+/* TEMPLATE 5: SWISS CORPORATE (Top edge bar + split header + two-tone section underlines) */
+.tpl-swiss {
+  font-family: 'IBM Plex Sans', 'Inter', Arial, sans-serif;
+  padding: 34px 50px 42px;
+  border-top: 6px solid var(--cv-accent, #7C2D3A);
+  font-size: 11.8px;
+  line-height: 1.38;
+  color: #171717;
+}
+.tpl-swiss .cv-header {
+  padding-bottom: 12px;
+  margin-bottom: 13px;
+  border-bottom: 1px solid #D8DCE2;
+}
+.tpl-swiss .cv-header-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+}
+.tpl-swiss .cv-swiss-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  flex: 1;
+}
+.tpl-swiss .cv-name {
+  margin: 0;
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #111111;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+.tpl-swiss .cv-role-line {
+  margin: 4px 0 0;
+  font-size: 12.4px;
+  font-weight: 600;
+  color: var(--cv-accent, #7C2D3A);
+}
+.tpl-swiss .cv-contact-stack {
+  text-align: right;
+  font-size: 10.3px;
+  color: #4B5563;
+  line-height: 1.45;
+  flex-shrink: 0;
+  max-width: 46%;
+  overflow-wrap: anywhere;
+}
+.tpl-swiss .cv-photo {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 1.5px solid var(--cv-rule, #DFC5C9);
+}
+.tpl-swiss .cv-sec { margin-bottom: 11.5px; }
+.tpl-swiss .cv-sec-title {
+  position: relative;
+  margin: 0 0 7px;
+  font-size: 10.9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  color: #111111;
+  border-bottom: 1px solid #D8DCE2;
+  padding-bottom: 4px;
+}
+.tpl-swiss .cv-sec-title::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 42px;
+  height: 2.5px;
+  background: var(--cv-accent, #7C2D3A);
+}
+.tpl-swiss .cv-entry { margin-bottom: 8px; }
+.tpl-swiss .cv-entry:last-child { margin-bottom: 0; }
+.tpl-swiss .cv-entry-title { font-weight: 700; font-size: 12.1px; color: #111111; }
+.tpl-swiss .cv-entry-org { font-size: 11.2px; color: #4B5563; font-style: italic; margin-bottom: 1.5px; }
+.tpl-swiss .cv-stack { color: var(--cv-accent, #7C2D3A); font-weight: 600; font-size: 10.6px; }
+.tpl-swiss .cv-date { font-size: 10.6px; color: #52525B; font-weight: 600; }
+.tpl-swiss .cv-bullets { padding-left: 16px; color: #222222; }
+.tpl-swiss .cv-bullets li { margin-bottom: 2px; }
+
+/* Controlled ATS-safe font overrides */
+.cv-sheet.cv-font-serif,
+.cv-sheet.cv-font-serif .cv-role-line,
+.cv-sheet.cv-font-serif .cv-contact {
+  font-family: 'EB Garamond', Georgia, 'Times New Roman', serif;
+}
+.cv-sheet.cv-font-sans,
+.cv-sheet.cv-font-sans .cv-role-line,
+.cv-sheet.cv-font-sans .cv-contact {
+  font-family: 'Plus Jakarta Sans', 'Inter', Arial, sans-serif;
+}
+.cv-sheet.cv-font-hybrid {
+  font-family: 'IBM Plex Sans', 'Inter', Arial, sans-serif;
+}
+.cv-sheet.cv-font-hybrid .cv-name,
+.cv-sheet.cv-font-hybrid .cv-sec-title,
+.cv-sheet.cv-font-hybrid .cv-entry-title {
+  font-family: 'Source Serif 4', Georgia, serif;
+}
 `;

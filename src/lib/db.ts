@@ -95,7 +95,7 @@ export async function updateOrderCv(
   },
 ): Promise<boolean> {
   const now = Date.now();
-  // Allowed while pending (before payment) OR approved and not yet expired
+  // Allowed while pending (before activation) OR approved and not yet expired
   const sql = params.updatePhoto
     ? `UPDATE orders
        SET template = ?, cv_json = ?, photo_base64 = ?, photo_mime = ?

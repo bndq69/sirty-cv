@@ -52,15 +52,19 @@ const OG_IMAGE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 
   <text x="102" y="160" font-family="Georgia, 'Times New Roman', serif" font-size="68" font-weight="700" fill="#1E1D1A">Seerty</text>
   <text x="342" y="158" font-family="Georgia, serif" font-size="50" font-weight="700" fill="#1B5E4A">· سيرتي</text>
   <text x="74" y="255" font-family="Inter, Arial, sans-serif" font-size="42" font-weight="700" fill="#1E1D1A">ATS-Friendly English CV</text>
-  <text x="74" y="314" font-family="Inter, Arial, sans-serif" font-size="30" fill="#625D52">Single-Page A4 · 3 Fixed Templates</text>
+  <text x="74" y="314" font-family="Inter, Arial, sans-serif" font-size="30" fill="#625D52">Single-Page A4 · 5 Distinct Templates</text>
   <text x="74" y="362" font-family="Inter, Arial, sans-serif" font-size="26" fill="#625D52">Clean Server-Side PDF &amp; DOCX Exports</text>
   <g transform="translate(74, 424)">
-    <rect width="166" height="46" rx="6" fill="#1B5E4A"/>
-    <text x="83" y="30" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="600" fill="#FFFFFF">Harvard</text>
-    <rect x="180" y="0" width="166" height="46" rx="6" fill="#FFFFFF" stroke="#D8CEBC" stroke-width="2"/>
-    <text x="263" y="30" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="600" fill="#1E1D1A">Clean Tech</text>
-    <rect x="360" y="0" width="166" height="46" rx="6" fill="#FFFFFF" stroke="#D8CEBC" stroke-width="2"/>
-    <text x="443" y="30" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="600" fill="#1E1D1A">Modern</text>
+    <rect width="114" height="44" rx="6" fill="#111111"/>
+    <text x="57" y="29" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="600" fill="#FFFFFF">Harvard</text>
+    <rect x="124" y="0" width="122" height="44" rx="6" fill="#FFFFFF" stroke="#D8CEBC" stroke-width="2"/>
+    <text x="185" y="29" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="600" fill="#1E1D1A">Clean Tech</text>
+    <rect x="256" y="0" width="114" height="44" rx="6" fill="#1B5E4A"/>
+    <text x="313" y="29" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="600" fill="#FFFFFF">Modern</text>
+    <rect x="380" y="0" width="122" height="44" rx="6" fill="#1E3A5F"/>
+    <text x="441" y="29" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="600" fill="#FFFFFF">Executive</text>
+    <rect x="512" y="0" width="104" height="44" rx="6" fill="#7C2D3A"/>
+    <text x="564" y="29" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="600" fill="#FFFFFF">Swiss</text>
   </g>
   <text x="74" y="556" font-family="Inter, Arial, sans-serif" font-size="22" fill="#625D52">seerty.islam-apps.workers.dev</text>
   <g transform="translate(776, 70)">
@@ -229,7 +233,7 @@ app.get('/sitemap.xml', (c) => {
 app.get('/llms.txt', (c) => {
   const origin = getOrigin(c.req.url);
   return c.text(
-    `# Seerty (سيرتي)\n\nEnglish-only, single-page A4, ATS-friendly CV builder with a bilingual Arabic RTL / English LTR interface.\n\n- Landing: ${origin}/\n- Studio: ${origin}/studio\n- Templates: Harvard Classic, Clean Tech (Jake's), Minimalist Modern\n- Exports: Server-side PDF (pdf-lib) and DOCX (docx), selectable single-column text\n`,
+    `# Seerty (سيرتي)\n\nEnglish-only, single-page A4, ATS-friendly CV builder with a bilingual Arabic RTL / English LTR interface.\n\n- Landing: ${origin}/\n- Studio: ${origin}/studio\n- Templates: Harvard Classic, Clean Tech (Jake's), Minimalist Modern, Executive Banner, Swiss Corporate\n- Customization: 6 curated executive accent colors and 3 ATS-safe font styles (default, serif, sans, hybrid)\n- Exports: Server-side PDF (pdf-lib) and DOCX (docx), selectable single-column text\n`,
   );
 });
 
@@ -401,7 +405,7 @@ app.get('/api/orders/:token/download/:format', async (c) => {
       ? { bytes: base64ToBytes(order.photo_base64), mime: order.photo_mime }
       : null;
 
-  // Generate file FIRST so a transient failure never eats one of the user's paid downloads
+  // Generate file FIRST so a transient failure never eats one of the user's downloads
   let fileBytes: Uint8Array;
   let cpuMs: number;
   try {

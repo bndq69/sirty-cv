@@ -107,7 +107,7 @@ export function renderAdminPage(authenticated: boolean): string {
       <div class="toolbar">
         <div>
           <h1 style="margin:0;font-size:24px">الطلبات الحالية</h1>
-          <p style="margin:2px 0 0;color:var(--muted);font-size:13.5px">الطلبات غير المدفوعة تُحذف بعد 72 ساعة، والمفعّلة تُحذف تلقائيًا بعد انتهاء الصلاحية.</p>
+          <p style="margin:2px 0 0;color:var(--muted);font-size:13.5px">الطلبات غير المفعّلة تُحذف بعد 72 ساعة، والمفعّلة تُحذف تلقائيًا بعد انتهاء الصلاحية.</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn-secondary sm-btn" id="refreshBtn" type="button">تحديث</button>
@@ -134,7 +134,7 @@ export function renderAdminPage(authenticated: boolean): string {
       </div>
 
       <script>
-        const STATUS_AR = { pending: 'انتظار الدفع', approved: 'مفعّل', expired: 'منتهي' };
+        const STATUS_AR = { pending: 'في انتظار التفعيل', approved: 'مفعّل', expired: 'منتهي' };
         function fmtDate(ms) {
           if (!ms) return '—';
           return new Date(ms).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' });
@@ -201,7 +201,7 @@ export function renderAdminPage(authenticated: boolean): string {
         document.getElementById('cleanupBtn').addEventListener('click', async () => {
           const res = await fetch('/api/admin/cleanup', { method: 'POST' });
           const data = await res.json();
-          alert('تم حذف ' + (data.deletedPending || 0) + ' غير مدفوع و' + (data.deletedExpired || 0) + ' منتهي.');
+          alert('تم حذف ' + (data.deletedPending || 0) + ' غير مفعّل و' + (data.deletedExpired || 0) + ' منتهي.');
           loadOrders();
         });
         document.getElementById('logoutBtn').addEventListener('click', async () => {
