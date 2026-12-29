@@ -943,6 +943,7 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
       .tpl-switcher::-webkit-scrollbar { display: none; }
       .tpl-btn { flex: 0 0 auto; min-height: 30px; padding: 0 10px; font-size: 11.5px; }
       .two-col, .track-grid, .add-row { grid-template-columns: 1fr; }
+      .order-box #submitBtn { display: none; }
       .workspace[data-view="preview"] .mobile-sticky-cta { display: flex; }
     }
   </style>
@@ -3034,7 +3035,7 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
     });
 
     // Submit / Save Order (mobile-visible client validation + quick jump)
-    document.getElementById('submitBtn').addEventListener('click', async () => {
+    async function submitOrder() {
       const submitErr = document.getElementById('submitErr');
       submitErr.style.display = 'none';
       const d = UI_DICT[lang];
@@ -3090,11 +3091,10 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
         btn.textContent = label;
         if (mobBtn) { mobBtn.disabled = false; mobBtn.textContent = label; }
       }
-    });
+    }
 
-    document.getElementById('mobileSubmitBtn').addEventListener('click', () => {
-      document.getElementById('submitBtn').click();
-    });
+    document.getElementById('submitBtn').addEventListener('click', submitOrder);
+    document.getElementById('mobileSubmitBtn').addEventListener('click', submitOrder);
 
     // ResizeObserver for crisp centered A4 scaling (scheduled via rAF to avoid loop warnings)
     let fitRaf = 0;
