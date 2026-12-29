@@ -3,7 +3,6 @@ import { renderCvHtml } from '../shared/cv-render';
 import { BASE_TOKENS_CSS, FONTS_LINK } from './styles';
 
 export function renderLandingPage(origin: string): string {
-  const specimenHtml = renderCvHtml(DEFAULT_CV, 'executive', null);
   const miniHarvard = renderCvHtml(DEFAULT_CV, 'harvard', null);
   const miniTech = renderCvHtml(DEFAULT_CV, 'tech', null);
   const miniModern = renderCvHtml(DEFAULT_CV, 'modern', null);
@@ -61,13 +60,8 @@ export function renderLandingPage(origin: string): string {
     .nav-link { font-size: 14px; color: var(--muted); text-decoration: none; font-weight: 500; }
     .nav-link:hover { color: var(--ink); }
 
-    .hero { padding-block: 52px 62px; border-bottom: 1px solid var(--line); }
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1.06fr 0.94fr;
-      gap: 52px;
-      align-items: center;
-    }
+    .hero { padding-block: 44px 48px; border-bottom: 1px solid var(--line); }
+    .hero-inner { max-width: 68ch; }
     .kicker {
       font-size: 12.5px;
       font-weight: 600;
@@ -86,7 +80,7 @@ export function renderLandingPage(origin: string): string {
       color: var(--muted);
       font-size: 17px;
       margin: 0 0 28px;
-      max-width: 50ch;
+      max-width: 58ch;
       line-height: 1.75;
     }
     .hero-actions { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
@@ -100,32 +94,6 @@ export function renderLandingPage(origin: string): string {
     }
     .quiet-link:hover { text-decoration-color: var(--ink); }
     .hero-note { margin: 22px 0 0; font-size: 13.5px; color: var(--muted); }
-
-    .specimen-wrap {
-      direction: ltr;
-      display: flex;
-      justify-content: center;
-    }
-    .specimen-frame {
-      width: 320px;
-      height: 452px;
-      position: relative;
-      background: #FFFFFF;
-      box-shadow: var(--shadow-paper);
-      overflow: hidden;
-      border: 1px solid var(--line-soft);
-      border-radius: 2px;
-    }
-    .specimen-inner {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 794px;
-      height: 1123px;
-      transform: scale(0.403);
-      transform-origin: top left;
-      pointer-events: none;
-    }
 
     .section { padding-block: 60px; border-bottom: 1px solid var(--line); }
     .section-head { margin-bottom: 32px; max-width: 60ch; }
@@ -237,7 +205,7 @@ export function renderLandingPage(origin: string): string {
     .footer-link:hover { color: var(--ink); text-decoration-color: var(--ink); }
 
     @media (max-width: 920px) {
-      .hero-grid { grid-template-columns: 1fr; gap: 36px; }
+      .hero { padding-block: 32px 38px; }
       .tpl-card { max-width: none; flex-basis: 100%; }
       .nav-link { display: none; }
     }
@@ -260,9 +228,9 @@ export function renderLandingPage(origin: string): string {
 
   <main>
     <section class="hero">
-      <div class="container hero-grid">
-        <div>
-          <p class="kicker" data-i18n="hero_kicker">صفحة واحدة A4 • 5 قوالب إنجليزية متوافقة مع ATS</p>
+      <div class="container">
+        <div class="hero-inner">
+          <p class="kicker" data-i18n="hero_kicker">مقاس A4 في صفحة واحدة • 5 قوالب إنجليزية متوافقة مع أنظمة التوظيف (ATS)</p>
           <h1 class="hero-title" data-i18n="hero_title">سيرة ذاتية نظيفة تقرأها أنظمة التوظيف والمديرون بسهولة.</h1>
           <p class="hero-desc" data-i18n="hero_desc">اختر مجالك واستخدم اقتراحات إنجليزية جاهزة بترجمة عربية لكل خانة — بدون تعقيد أو حيرة. بدّل بين 5 قوالب بهويات مختلفة مع 6 ألوان رسمية و3 أنماط خطوط، وبعد التفعيل المجاني عبر واتساب حمّل PDF وWord نظيفين بدون علامة مائية.</p>
           <div class="hero-actions">
@@ -271,53 +239,44 @@ export function renderLandingPage(origin: string): string {
           </div>
           <p class="hero-note" data-i18n="hero_note">الأداة مجانية حاليًا بالكامل — بعد إنهاء سيرتك أرسل رابط الطلب على واتساب ليتم تفعيل التحميل مجانًا (3 PDF + 3 Word لمدة 3 أيام).</p>
         </div>
-        <div class="specimen-wrap" aria-hidden="true">
-          <div class="specimen-frame">
-            <div class="specimen-inner">${specimenHtml}</div>
-            <div class="wm-layer">
-              <div class="wm-diag"><span>SEERTY</span><span>PREVIEW</span><span>SEERTY</span><span>PREVIEW</span></div>
-              <div class="wm-footer-ribbon">SEERTY — SAMPLE PREVIEW</div>
-            </div>
-          </div>
-        </div>
       </div>
     </section>
 
     <section class="section" id="templates">
       <div class="container">
         <div class="section-head">
-          <h2 class="section-title" data-i18n="tpl_title">5 قوالب بهويات مستقلة مبنية لوضوح ATS</h2>
+          <h2 class="section-title" data-i18n="tpl_title">5 قوالب رسمية واضحة لأنظمة التوظيف (ATS)</h2>
           <p class="section-sub" data-i18n="tpl_sub">عمود واحد بالكامل، عناوين قياسية، نص قابل للتحديد في PDF وWord — ومع إمكانية تعديل اللون ونوع الخط ضمن خيارات رسمية مضبوطة.</p>
         </div>
         <div class="tpl-grid">
           <a class="tpl-card" href="/studio?tpl=harvard">
             <div class="mini-wrap"><div class="mini-frame"><div class="mini-inner">${miniHarvard}</div></div></div>
             <div class="tpl-meta"><h3>Harvard Classic</h3><span class="tpl-dot" style="background:#111111" title="Classic Ink"></span></div>
-            <p data-i18n="tpl_harvard">توسيط رسمي بخط سيريف متزن وفواصل صريحة — مناسب للمحاسبة والبنوك والاستشارات والوظائف التقليدية.</p>
+            <p data-i18n="tpl_harvard">توسيط رسمي بخط كلاسيكي متزن وفواصل واضحة — مناسب للمحاسبة والبنوك والاستشارات والوظائف التقليدية.</p>
             <span class="tpl-open" data-i18n="tpl_open">افتح في الاستوديو ←</span>
           </a>
           <a class="tpl-card" href="/studio?tpl=tech">
             <div class="mini-wrap"><div class="mini-frame"><div class="mini-inner">${miniTech}</div></div></div>
             <div class="tpl-meta"><h3>Clean Tech (Jake's)</h3><span class="tpl-dot" style="background:#111111" title="Classic Ink"></span></div>
-            <p data-i18n="tpl_tech">كثافة منظمة مستوحاة من LaTeX — مثالي للمطورين والمهندسين وإبراز المشاريع والمهارات التقنية في صفحة واحدة.</p>
+            <p data-i18n="tpl_tech">تنسيق منظم يستوعب تفاصيل أكثر في صفحة واحدة — مثالي للمبرمجين والمهندسين وإبراز المشاريع والمهارات.</p>
             <span class="tpl-open" data-i18n="tpl_open">افتح في الاستوديو ←</span>
           </a>
           <a class="tpl-card" href="/studio?tpl=modern">
             <div class="mini-wrap"><div class="mini-frame"><div class="mini-inner">${miniModern}</div></div></div>
             <div class="tpl-meta"><h3>Minimalist Modern</h3><span class="tpl-dot" style="background:#1B5E4A" title="Emerald"></span></div>
-            <p data-i18n="tpl_modern">محاذاة لليسار مع شريط عمودي ملوّن وخط سان سيريف هادئ — مناسب للتسويق والـ Product والشركات الحديثة.</p>
+            <p data-i18n="tpl_modern">محاذاة لليسار مع شريط جانبي ملوّن وخط عصري هادئ — مناسب للتسويق وإدارة المنتجات والشركات الحديثة.</p>
             <span class="tpl-open" data-i18n="tpl_open">افتح في الاستوديو ←</span>
           </a>
           <a class="tpl-card" href="/studio?tpl=executive">
             <div class="mini-wrap"><div class="mini-frame"><div class="mini-inner">${miniExecutive}</div></div></div>
             <div class="tpl-meta"><h3>Executive Banner</h3><span class="tpl-dot" style="background:#1E3A5F" title="Executive Navy"></span></div>
-            <p data-i18n="tpl_executive">بانر علوي كامل بلون كحلي تنفيذي وشرائط أقسام خفيفة — حضور قوي للمبيعات والعمليات والهندسة والسوق الخليجي.</p>
+            <p data-i18n="tpl_executive">شريط علوي عريض بلون كحلي رسمي وفواصل ناعمة للأقسام — حضور قوي للمبيعات والعمليات والهندسة والسوق الخليجي.</p>
             <span class="tpl-open" data-i18n="tpl_open">افتح في الاستوديو ←</span>
           </a>
           <a class="tpl-card" href="/studio?tpl=swiss">
             <div class="mini-wrap"><div class="mini-frame"><div class="mini-inner">${miniSwiss}</div></div></div>
             <div class="tpl-meta"><h3>Swiss Corporate</h3><span class="tpl-dot" style="background:#7C2D3A" title="Burgundy"></span></div>
-            <p data-i18n="tpl_swiss">شريط علوي رفيع وهيدر مقسّم (الاسم يسارًا والتواصل عموديًا يمينًا) مع خطوط مزدوجة — أنيق لحديثي التخرج والـ HR والإدارة.</p>
+            <p data-i18n="tpl_swiss">شريط علوي رفيع وتنسيق مقسّم (الاسم يسارًا وبيانات التواصل يمينًا) — أنيق لحديثي التخرج والموارد البشرية والإدارة.</p>
             <span class="tpl-open" data-i18n="tpl_open">افتح في الاستوديو ←</span>
           </a>
         </div>
@@ -368,19 +327,19 @@ export function renderLandingPage(origin: string): string {
       ar: {
         dir: 'rtl', btn: 'English',
         nav_tpls: 'القوالب', nav_how: 'الطريقة',
-        hero_kicker: 'صفحة واحدة A4 • 5 قوالب إنجليزية متوافقة مع ATS',
+        hero_kicker: 'مقاس A4 في صفحة واحدة • 5 قوالب إنجليزية متوافقة مع أنظمة التوظيف (ATS)',
         hero_title: 'سيرة ذاتية نظيفة تقرأها أنظمة التوظيف والمديرون بسهولة.',
         hero_desc: 'اختر مجالك واستخدم اقتراحات إنجليزية جاهزة بترجمة عربية لكل خانة — بدون تعقيد أو حيرة. بدّل بين 5 قوالب بهويات مختلفة مع 6 ألوان رسمية و3 أنماط خطوط، وبعد التفعيل المجاني عبر واتساب حمّل PDF وWord نظيفين بدون علامة مائية.',
         hero_cta: 'ابدأ عمل الـ CV مجانًا',
         hero_secondary: 'شاهد القوالب الخمسة',
         hero_note: 'الأداة مجانية حاليًا بالكامل — بعد إنهاء سيرتك أرسل رابط الطلب على واتساب ليتم تفعيل التحميل مجانًا (3 PDF + 3 Word لمدة 3 أيام).',
-        tpl_title: '5 قوالب بهويات مستقلة مبنية لوضوح ATS',
+        tpl_title: '5 قوالب رسمية واضحة لأنظمة التوظيف (ATS)',
         tpl_sub: 'عمود واحد بالكامل، عناوين قياسية، نص قابل للتحديد في PDF وWord — ومع إمكانية تعديل اللون ونوع الخط ضمن خيارات رسمية مضبوطة.',
-        tpl_harvard: 'توسيط رسمي بخط سيريف متزن وفواصل صريحة — مناسب للمحاسبة والبنوك والاستشارات والوظائف التقليدية.',
-        tpl_tech: 'كثافة منظمة مستوحاة من LaTeX — مثالي للمطورين والمهندسين وإبراز المشاريع والمهارات التقنية في صفحة واحدة.',
-        tpl_modern: 'محاذاة لليسار مع شريط عمودي ملوّن وخط سان سيريف هادئ — مناسب للتسويق والـ Product والشركات الحديثة.',
-        tpl_executive: 'بانر علوي كامل بلون كحلي تنفيذي وشرائط أقسام خفيفة — حضور قوي للمبيعات والعمليات والهندسة والسوق الخليجي.',
-        tpl_swiss: 'شريط علوي رفيع وهيدر مقسّم (الاسم يسارًا والتواصل عموديًا يمينًا) مع خطوط مزدوجة — أنيق لحديثي التخرج والـ HR والإدارة.',
+        tpl_harvard: 'توسيط رسمي بخط كلاسيكي متزن وفواصل واضحة — مناسب للمحاسبة والبنوك والاستشارات والوظائف التقليدية.',
+        tpl_tech: 'تنسيق منظم يستوعب تفاصيل أكثر في صفحة واحدة — مثالي للمبرمجين والمهندسين وإبراز المشاريع والمهارات.',
+        tpl_modern: 'محاذاة لليسار مع شريط جانبي ملوّن وخط عصري هادئ — مناسب للتسويق وإدارة المنتجات والشركات الحديثة.',
+        tpl_executive: 'شريط علوي عريض بلون كحلي رسمي وفواصل ناعمة للأقسام — حضور قوي للمبيعات والعمليات والهندسة والسوق الخليجي.',
+        tpl_swiss: 'شريط علوي رفيع وتنسيق مقسّم (الاسم يسارًا وبيانات التواصل يمينًا) — أنيق لحديثي التخرج والموارد البشرية والإدارة.',
         tpl_open: 'افتح في الاستوديو ←',
         how_title: 'كيف يعمل سيرتي؟',
         s1_t: 'اختر مجالك واملأ سيرتك في دقائق',

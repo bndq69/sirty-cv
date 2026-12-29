@@ -20,6 +20,7 @@ import {
   GRADE_SUGGESTIONS,
   LANGUAGE_ADDONS,
   LANGUAGE_PRESETS,
+  SKILL_AR_MAP,
   UNIVERSITY_SUGGESTIONS,
 } from '../shared/suggestions';
 import { BASE_TOKENS_CSS, FONTS_LINK } from './styles';
@@ -51,6 +52,7 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
     languagePresets: LANGUAGE_PRESETS,
     languageAddons: LANGUAGE_ADDONS,
     arabicNameMap: ARABIC_NAME_MAP,
+    skillArMap: SKILL_AR_MAP,
   });
 
   const seoMeta = orderToken
@@ -806,6 +808,17 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
     }
     .zoom-btn:hover { border-color: var(--ink); }
 
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
     .order-box {
       background: var(--surface);
       border: 1px solid var(--line);
@@ -813,6 +826,29 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
       padding: 14px 16px;
       display: grid;
       gap: 11px;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .order-box.is-highlighted {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(27, 94, 74, 0.22);
+    }
+    .mobile-sticky-cta {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 45;
+      background: rgba(255, 255, 255, 0.96);
+      border-top: 1px solid var(--line);
+      padding: 10px 14px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 -6px 20px rgba(30, 29, 26, 0.08);
+    }
+    .mobile-sticky-cta .btn-primary {
+      width: 100%;
+      min-height: 44px;
+      font-size: 14px;
     }
     .order-box-top {
       display: flex;
@@ -885,14 +921,29 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
     .zoom-modal-stage .a4-page { position: relative; transform: none !important; }
 
     @media (max-width: 980px) {
-      .mobile-tabs { display: block; }
-      .workspace { grid-template-columns: 1fr; padding-top: 12px; padding-inline: 14px; }
-      .preview-col { position: static; }
+      .bar-inner { padding: 6px 12px; min-height: 44px; gap: 6px; }
+      .back-link { padding: 4px 9px; min-height: 32px; font-size: 12px; }
+      .brand-sm { font-size: 20px; }
+      .studio-bar .lang-btn { min-height: 32px; padding: 0 10px; font-size: 12px; }
+      .mobile-tabs { display: block; padding: 8px 14px 0; }
+      .workspace { grid-template-columns: 1fr; padding-top: 10px; padding-inline: 14px; }
+      .preview-col { position: static; padding-bottom: 84px; }
       .workspace[data-view="edit"] .preview-col { display: none; }
       .workspace[data-view="preview"] .editor { display: none; }
-      .tpl-switcher { order: 3; width: 100%; justify-content: center; }
-      .tpl-btn { flex: 1 1 auto; padding: 0 8px; font-size: 11.5px; }
+      .tpl-switcher {
+        order: 3;
+        width: 100%;
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding: 2px;
+      }
+      .tpl-switcher::-webkit-scrollbar { display: none; }
+      .tpl-btn { flex: 0 0 auto; min-height: 30px; padding: 0 10px; font-size: 11.5px; }
       .two-col, .track-grid, .add-row { grid-template-columns: 1fr; }
+      .workspace[data-view="preview"] .mobile-sticky-cta { display: flex; }
     }
   </style>
 </head>
@@ -1035,7 +1086,8 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
               <label for="f_photo" data-i18n="lbl_photo">صورة شخصية (اختياري)</label>
               <div class="photo-row">
                 <img class="photo-thumb" id="photoThumb" alt="" style="display:none" />
-                <input id="f_photo" type="file" accept="image/jpeg,image/png" style="max-width:240px;font-size:12px;direction:ltr" />
+                <label for="f_photo" class="btn-secondary" style="min-height:36px;padding:0 14px;font-size:12.5px" data-i18n="pick_photo">اختر صورة من جهازك</label>
+                <input id="f_photo" class="sr-only" type="file" accept="image/jpeg,image/png" />
                 <button class="remove-btn" id="removePhotoBtn" type="button" style="display:none" data-i18n="remove_photo">إزالة الصورة</button>
               </div>
               <p class="ats-tip" data-i18n="tip_photo">اختياري (JPEG أو PNG فقط). للوظائف الدولية أو أنظمة ATS الصارمة يُفضّل تركها فارغة؛ وهي شائعة في مصر والخليج.</p>
@@ -1044,7 +1096,7 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
             <div class="field">
               <label for="f_links" data-i18n="lbl_links">روابط (LinkedIn / GitHub / Portfolio)</label>
               <input id="f_links" type="text" placeholder="linkedin.com/in/your-name | github.com/user" />
-              <p class="ats-tip" data-i18n="tip_links">افصل بين الروابط بعلامة | وسيتم تنظيف https:// تلقائيًا عند الخروج من الخانة.</p>
+              <p class="ats-tip" data-i18n="tip_links">ضع رابط LinkedIn أو معرض أعمالك (ولو عندك أكثر من رابط افصل بينهم بعلامة | أو سطر جديد).</p>
             </div>
           </div>
         </details>
@@ -1246,7 +1298,7 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
         </div>
       </div>
 
-      <div class="order-box">
+      <div class="order-box" id="orderBox">
         <div class="readiness-row" id="readinessRow"></div>
         <div id="submitErr" class="notice-box notice-err" style="display:none"></div>
         <div class="order-box-top">
@@ -1256,6 +1308,10 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
           </div>
           <button class="btn-primary" id="submitBtn" type="button" data-i18n="submit_order">إرسال الطلب وتفعيله مجانًا عبر واتساب</button>
         </div>
+      </div>
+
+      <div class="mobile-sticky-cta">
+        <button class="btn-primary" id="mobileSubmitBtn" type="button" data-i18n="submit_order">إرسال الطلب وتفعيله مجانًا عبر واتساب</button>
       </div>
     </section>
   </main>
@@ -1306,10 +1362,10 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
         lbl_phone: 'رقم الهاتف / واتساب', lbl_email: 'البريد الإلكتروني',
         lbl_loc: 'المدينة والدولة', tip_loc: 'اكتب المدينة والدولة فقط بدون عنوان شارع تفصيلي.',
         opt_personal_drawer: 'إضافات اختيارية: صورة شخصية وروابط LinkedIn',
-        lbl_photo: 'صورة شخصية (اختياري)', remove_photo: 'إزالة الصورة',
+        lbl_photo: 'صورة شخصية (اختياري)', pick_photo: 'اختر صورة من جهازك', remove_photo: 'إزالة الصورة',
         tip_photo: 'اختياري (JPEG أو PNG فقط). للوظائف الدولية أو أنظمة ATS الصارمة يُفضّل تركها فارغة؛ وهي شائعة في مصر والخليج.',
         lbl_links: 'روابط (LinkedIn / GitHub / Portfolio)',
-        tip_links: 'افصل بين الروابط بعلامة | وسيتم تنظيف https:// تلقائيًا عند الخروج من الخانة.',
+        tip_links: 'ضع رابط LinkedIn أو معرض أعمالك (ولو عندك أكثر من رابط افصل بينهم بعلامة | أو سطر جديد).',
         s3_heading: '3. نبذة مختصرة عنك (Summary)',
         s3_sub: 'مش عارف تكتب إيه؟ اختَر جملة جاهزة من الاقتراحات بالأسفل وهتتكتب فورًا وتقدر تعدّل فيها.',
         sug_summary_title: 'ملخصات جاهزة بالإنجليزية مع معناها بالعربي:',
@@ -1343,7 +1399,7 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
         review_btn: 'راجع الشكل النهائي وحمّل الـ CV ←',
         zoom_btn: 'تكبير 100%', close_btn: 'إغلاق',
         theme_accent: 'لون الهوية:', theme_font: 'الخط:', theme_reset: 'إعادة للافتراضي',
-        font_default: 'افتراضي', font_serif: 'كلاسيك Serif', font_sans: 'عصري Sans', font_hybrid: 'متوازن Hybrid',
+        font_default: 'الخط الافتراضي', font_serif: 'رسمي كلاسيكي', font_sans: 'عصري ناعم', font_hybrid: 'متوازن (عناوين رسمية)',
         sample_notice: 'معاينة نموذج توضيحي — ابدأ الكتابة أو اختَر «تعبئة ذكية لمجالي» لتظهر بياناتك هنا.',
         overflow_warn: 'تنبيه: المحتوى تجاوز حدود صفحة A4 واحدة. اختصر بعض النقاط أو اختر قالب Clean Tech الكثيف.',
         switch_tech_btn: 'بدّل لقالب Clean Tech (يستوعب أكثر)',
@@ -1427,7 +1483,7 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
         lbl_phone: 'Phone / WhatsApp', lbl_email: 'Email',
         lbl_loc: 'City & Country', tip_loc: 'City and country only — no street address.',
         opt_personal_drawer: 'Optional: Profile photo & LinkedIn links',
-        lbl_photo: 'Profile photo (optional)', remove_photo: 'Remove photo',
+        lbl_photo: 'Profile photo (optional)', pick_photo: 'Choose photo', remove_photo: 'Remove photo',
         tip_photo: 'Optional (JPEG or PNG only). Leave empty for strict ATS / international roles; common in Egypt & Gulf markets.',
         lbl_links: 'Links (LinkedIn / GitHub / Portfolio)',
         tip_links: 'Separate with | — https:// is stripped automatically when leaving the field.',
@@ -1544,6 +1600,55 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
     }
     function getTrack(id) {
       return SUG.tracks.find((t) => t.id === (id || selectedTrack)) || SUG.tracks[0];
+    }
+    function normalizeArabicDigits(str) {
+      return String(str || '')
+        .replace(/[\\u0660-\\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+        .replace(/[\\u06F0-\\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06f0));
+    }
+    function normalizeInputDigits(el) {
+      if (!el || typeof el.value !== 'string') return '';
+      const next = normalizeArabicDigits(el.value);
+      if (next !== el.value) {
+        const start = el.selectionStart;
+        const end = el.selectionEnd;
+        el.value = next;
+        try {
+          if (start !== null && end !== null) el.setSelectionRange(start, end);
+        } catch {}
+      }
+      return el.value;
+    }
+    function inferTrackFromCv(dataCv) {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.track && SUG.tracks.some((t) => t.id === parsed.track)) {
+            const pTitle = String((parsed.cv && parsed.cv.title) || '').trim().toLowerCase();
+            const dTitle = String((dataCv && dataCv.title) || '').trim().toLowerCase();
+            if (!dTitle || !pTitle || pTitle === dTitle) return parsed.track;
+          }
+        }
+      } catch {}
+      const title = String((dataCv && dataCv.title) || '').trim().toLowerCase();
+      if (title) {
+        for (const tr of SUG.tracks) {
+          if ((tr.defaultRole || '').toLowerCase() === title) return tr.id;
+          if ((tr.titles || []).some((ti) => (ti.en || '').toLowerCase() === title)) return tr.id;
+        }
+      }
+      const cats = new Set(((dataCv && dataCv.skills) || []).map((s) => String(s.category || '').trim().toLowerCase()).filter(Boolean));
+      if (cats.size > 0) {
+        let bestId = 'fresh';
+        let bestScore = 0;
+        for (const tr of SUG.tracks) {
+          const score = (tr.skillGroups || []).filter((g) => cats.has(String(g.category || '').toLowerCase())).length;
+          if (score > bestScore) { bestScore = score; bestId = tr.id; }
+        }
+        if (bestScore > 0) return bestId;
+      }
+      return 'fresh';
     }
     function fillRole(templateStr, track) {
       const role = (cv.title && cv.title.trim()) ? cv.title.trim() : track.defaultRole;
@@ -1894,6 +1999,13 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
           '<div class="chip-row">' +
             g.items.map((item) => {
               const active = hasSkillInCategory(g.category, item);
+              const arText = (SUG.skillArMap && SUG.skillArMap[item]) || '';
+              if (lang === 'ar' && arText) {
+                return '<button class="chip ' + (active ? 'active' : '') + '" type="button" data-sk-gi="' + gi + '" data-sk-item="' + esc(item) + '">' +
+                  '<span class="chip-en">' + (active ? '✓ ' : '+ ') + esc(item) + '</span>' +
+                  '<span class="chip-ar">' + esc(arText) + '</span>' +
+                '</button>';
+              }
               return '<button class="chip chip-inline ' + (active ? 'active' : '') + '" type="button" data-sk-gi="' + gi + '" data-sk-item="' + esc(item) + '">' +
                 '<span class="chip-en">' + (active ? '✓ ' : '+ ') + esc(item) + '</span>' +
               '</button>';
@@ -2006,16 +2118,26 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
       }
       expList.innerHTML = (cv.experience || []).map((e, i) => {
         const curBullets = (e.bullets || []).map((b) => b.trim());
-        const roleChipsHtml = track.experienceRoles.map((r) =>
-          '<button class="chip chip-inline ' + ((e.role || '').trim().toLowerCase() === r.en.toLowerCase() ? 'active' : '') + '" type="button" data-exp-role="' + i + '" data-val="' + esc(r.en) + '">' +
-            '<span>' + esc(lang === 'ar' ? r.ar : r.en) + '</span>' +
-          '</button>'
-        ).join('');
-        const dateChipsHtml = SUG.expDates.map((dt) =>
-          '<button class="chip chip-inline ' + ((e.dates || '').trim() === dt ? 'active' : '') + '" type="button" data-exp-date="' + i + '" data-val="' + esc(dt) + '">' +
-            '<span class="chip-en">' + esc(dt) + '</span>' +
-          '</button>'
-        ).join('');
+        const roleChipsHtml = track.experienceRoles.map((r) => {
+          const isAct = (e.role || '').trim().toLowerCase() === r.en.toLowerCase();
+          if (lang === 'ar') {
+            return '<button class="chip ' + (isAct ? 'active' : '') + '" type="button" data-exp-role="' + i + '" data-val="' + esc(r.en) + '">' +
+              '<span class="chip-en">' + esc(r.en) + '</span>' +
+              '<span class="chip-ar">' + esc(r.ar) + '</span>' +
+            '</button>';
+          }
+          return '<button class="chip chip-inline ' + (isAct ? 'active' : '') + '" type="button" data-exp-role="' + i + '" data-val="' + esc(r.en) + '">' +
+            '<span class="chip-en">' + esc(r.en) + '</span>' +
+          '</button>';
+        }).join('');
+        const dateChipsHtml = SUG.expDates.map((dt) => {
+          const isAct = (e.dates || '').trim() === dt.en;
+          const showBi = lang === 'ar' && dt.ar && dt.ar !== dt.en;
+          return '<button class="chip ' + (showBi ? '' : 'chip-inline ') + (isAct ? 'active' : '') + '" type="button" data-exp-date="' + i + '" data-val="' + esc(dt.en) + '">' +
+            '<span class="chip-en">' + esc(dt.en) + '</span>' +
+            (showBi ? '<span class="chip-ar">' + esc(dt.ar) + '</span>' : '') +
+          '</button>';
+        }).join('');
         const bulletChipsHtml = track.experienceBullets.map((b, bi) => {
           const active = curBullets.includes(b.en);
           return '<button class="bullet-chip ' + (active ? 'active' : '') + '" type="button" data-exp-bi="' + i + '" data-b-idx="' + bi + '">' +
@@ -2049,11 +2171,12 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
         el.addEventListener('input', () => {
           const i = Number(el.getAttribute('data-exp'));
           const k = el.getAttribute('data-k');
+          const val = normalizeInputDigits(el);
           if (k === 'bullets') {
-            cv.experience[i].bullets = el.value.split('\\n').map((s) => s.trim()).filter(Boolean);
+            cv.experience[i].bullets = val.split('\\n').map((s) => s.trim()).filter(Boolean);
             syncExpBulletActiveStates(i);
           } else {
-            cv.experience[i][k] = el.value;
+            cv.experience[i][k] = val;
           }
           renderPreview();
         });
@@ -2139,10 +2262,11 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
         el.addEventListener('input', () => {
           const i = Number(el.getAttribute('data-proj'));
           const k = el.getAttribute('data-k');
+          const val = normalizeInputDigits(el);
           if (k === 'bullets') {
-            cv.projects[i].bullets = el.value.split('\\n').map((s) => s.trim()).filter(Boolean);
+            cv.projects[i].bullets = val.split('\\n').map((s) => s.trim()).filter(Boolean);
           } else {
-            cv.projects[i][k] = el.value;
+            cv.projects[i][k] = val;
           }
           renderPreview();
         });
@@ -2174,11 +2298,14 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
             '<span>' + esc(lang === 'ar' ? u.ar : u.en) + '</span>' +
           '</button>'
         ).join('');
-        const dtChips = SUG.eduDates.map((dt) =>
-          '<button class="chip chip-inline ' + ((ed.dates || '').trim() === dt ? 'active' : '') + '" type="button" data-edu-dt="' + i + '" data-val="' + esc(dt) + '">' +
-            '<span class="chip-en">' + esc(dt) + '</span>' +
-          '</button>'
-        ).join('');
+        const dtChips = SUG.eduDates.map((dt) => {
+          const isAct = (ed.dates || '').trim() === dt.en;
+          const showBi = lang === 'ar' && dt.ar && dt.ar !== dt.en;
+          return '<button class="chip ' + (showBi ? '' : 'chip-inline ') + (isAct ? 'active' : '') + '" type="button" data-edu-dt="' + i + '" data-val="' + esc(dt.en) + '">' +
+            '<span class="chip-en">' + esc(dt.en) + '</span>' +
+            (showBi ? '<span class="chip-ar">' + esc(dt.ar) + '</span>' : '') +
+          '</button>';
+        }).join('');
         const grChips = SUG.grades.map((gr) =>
           '<button class="chip chip-inline ' + ((ed.details || '').trim() === gr.en ? 'active' : '') + '" type="button" data-edu-gr="' + i + '" data-val="' + esc(gr.en) + '">' +
             '<span>' + esc(lang === 'ar' ? gr.ar : gr.en) + '</span>' +
@@ -2207,7 +2334,7 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
         el.addEventListener('input', () => {
           const i = Number(el.getAttribute('data-edu'));
           const k = el.getAttribute('data-k');
-          cv.education[i][k] = el.value;
+          cv.education[i][k] = normalizeInputDigits(el);
           renderPreview();
         });
       });
@@ -2254,7 +2381,7 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
         el.addEventListener('input', () => {
           const i = Number(el.getAttribute('data-skill'));
           const k = el.getAttribute('data-k');
-          cv.skills[i][k] = el.value;
+          cv.skills[i][k] = normalizeInputDigits(el);
           renderSkillPresetGroups();
           renderPreview();
         });
@@ -2287,6 +2414,8 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
       });
       if (EDIT_ORDER_TOKEN) {
         document.getElementById('submitBtn').textContent = d.save_order;
+        const mobBtn = document.getElementById('mobileSubmitBtn');
+        if (mobBtn) mobBtn.textContent = d.save_order;
       }
       renderTrackGrid();
       renderTrackSelects();
@@ -2460,13 +2589,16 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
       const inputs = document.querySelectorAll('.editor input[type="text"], .editor input[type="email"], .editor textarea');
       let found = false;
       inputs.forEach((el) => {
-        const hit = AR_RE.test(el.value || '');
+        const val = normalizeInputDigits(el);
+        const hit = AR_RE.test(val || '');
         el.classList.toggle('has-ar', hit);
         if (hit) found = true;
       });
       hasArabic = found;
       document.getElementById('arAlert').style.display = found ? 'block' : 'none';
       document.getElementById('submitBtn').disabled = found;
+      const mobBtn = document.getElementById('mobileSubmitBtn');
+      if (mobBtn) mobBtn.disabled = found;
       return found;
     }
 
@@ -2550,8 +2682,13 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
     function setActiveTemplate(nextTpl, markPicked) {
       if (markPicked) userPickedTpl = true;
       tpl = THEME_CFG.templateIds.includes(nextTpl) ? nextTpl : 'harvard';
+      const sw = document.querySelector('.tpl-switcher');
       document.querySelectorAll('.tpl-btn').forEach((b) => {
-        b.classList.toggle('active', b.getAttribute('data-tpl') === tpl);
+        const isAct = b.getAttribute('data-tpl') === tpl;
+        b.classList.toggle('active', isAct);
+        if (isAct && sw && sw.scrollWidth > sw.clientWidth) {
+          try { b.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' }); } catch {}
+        }
       });
       renderThemeBar();
       renderPreview();
@@ -2612,12 +2749,13 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
       }
       box.appendChild(row);
       box.style.display = 'block';
+      document.getElementById('orderBox')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
     // Bind scalar fields
     ['fullName','title','email','phone','location','links','summary','languages'].forEach((k) => {
       document.getElementById('f_' + k).addEventListener('input', (e) => {
-        cv[k] = e.target.value;
+        cv[k] = normalizeInputDigits(e.target);
         document.getElementById('submitErr').style.display = 'none';
         if (k === 'fullName') updateNameTranslit();
         if (k === 'title') renderSummaryPresets();
@@ -2634,7 +2772,7 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
       }
     });
     document.getElementById('f_certs').addEventListener('input', (e) => {
-      cv.certifications = e.target.value.split('\\n').map((s) => s.trim()).filter(Boolean);
+      cv.certifications = normalizeInputDigits(e.target).split('\\n').map((s) => s.trim()).filter(Boolean);
       renderCertPresetChips();
       renderPreview();
     });
@@ -2741,7 +2879,16 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
         switchMobileView('preview');
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
-        document.querySelector('.preview-col')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const box = document.getElementById('orderBox');
+        if (box) {
+          box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          box.classList.add('is-highlighted');
+          setTimeout(() => box.classList.remove('is-highlighted'), 2200);
+        }
+        const sub = document.getElementById('submitBtn');
+        if (sub && !sub.disabled) {
+          try { sub.focus({ preventScroll: true }); } catch {}
+        }
       }
     });
 
@@ -2907,8 +3054,10 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
       }
 
       const btn = document.getElementById('submitBtn');
+      const mobBtn = document.getElementById('mobileSubmitBtn');
       btn.disabled = true;
       btn.textContent = d.saving;
+      if (mobBtn) { mobBtn.disabled = true; mobBtn.textContent = d.saving; }
 
       try {
         const payload = { template: tpl, cv };
@@ -2927,7 +3076,9 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
         if (!res.ok) {
           showSubmitError(data.error || (lang === 'ar' ? 'حدث خطأ أثناء الحفظ.' : 'Failed to save order.'), null, null);
           btn.disabled = false;
-          btn.textContent = EDIT_ORDER_TOKEN ? d.save_order : d.submit_order;
+          const label = EDIT_ORDER_TOKEN ? d.save_order : d.submit_order;
+          btn.textContent = label;
+          if (mobBtn) { mobBtn.disabled = false; mobBtn.textContent = label; }
           return;
         }
         const target = data.trackingPath || ('/order/' + EDIT_ORDER_TOKEN);
@@ -2935,8 +3086,14 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
       } catch {
         showSubmitError(lang === 'ar' ? 'تعذر الاتصال بالخادم.' : 'Network error.', null, null);
         btn.disabled = false;
-        btn.textContent = EDIT_ORDER_TOKEN ? d.save_order : d.submit_order;
+        const label = EDIT_ORDER_TOKEN ? d.save_order : d.submit_order;
+        btn.textContent = label;
+        if (mobBtn) { mobBtn.disabled = false; mobBtn.textContent = label; }
       }
+    });
+
+    document.getElementById('mobileSubmitBtn').addEventListener('click', () => {
+      document.getElementById('submitBtn').click();
     });
 
     // ResizeObserver for crisp centered A4 scaling (scheduled via rAF to avoid loop warnings)
@@ -2954,6 +3111,8 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
         banner.textContent = lang === 'ar' ? 'وضع تعديل طلب قائم — عند الحفظ ستعود لصفحة المتابعة والتحميل.' : 'Editing an existing order — saving returns to your tracking page.';
         banner.style.display = 'block';
         document.getElementById('submitBtn').textContent = UI_DICT[lang].save_order;
+        const mobBtn = document.getElementById('mobileSubmitBtn');
+        if (mobBtn) mobBtn.textContent = UI_DICT[lang].save_order;
         const res = await fetch('/api/orders/' + EDIT_ORDER_TOKEN);
         if (res.ok) {
           const data = await res.json();
@@ -2963,6 +3122,7 @@ export function renderStudioPage(initialTpl: TemplateId, orderToken: string | nu
             photoBase64 = data.photoBase64;
             photoMime = data.photoMime;
           }
+          selectedTrack = inferTrackFromCv(cv);
         }
       } else {
         try {

@@ -84,9 +84,14 @@ export function renderOrderPage(order: OrderRow | null, origin: string): string 
       margin: 28px auto 60px;
       padding-inline: 20px;
       display: grid;
-      grid-template-columns: 380px 1fr;
+      grid-template-columns: 380px minmax(0, 1fr);
       gap: 28px;
       align-items: start;
+    }
+    .order-layout > section,
+    .panel {
+      min-width: 0;
+      max-width: 100%;
     }
     .panel {
       background: var(--surface);
@@ -123,7 +128,14 @@ export function renderOrderPage(order: OrderRow | null, origin: string): string 
       direction: ltr;
     }
     @media (max-width: 920px) {
-      .order-layout { grid-template-columns: 1fr; }
+      .order-layout {
+        grid-template-columns: minmax(0, 1fr);
+        padding-inline: 14px;
+        margin-top: 16px;
+        gap: 18px;
+      }
+      .panel { padding: 16px; }
+      .a4-desk { padding: 10px; }
     }
   </style>
 </head>
@@ -232,7 +244,8 @@ export function renderOrderPage(order: OrderRow | null, origin: string): string 
     const page = document.getElementById('a4Page');
     function fit() {
       if (!desk || !scaleBox || !page) return;
-      const avail = Math.max(240, desk.clientWidth - 40);
+      const pad = desk.clientWidth < 460 ? 20 : 40;
+      const avail = Math.max(200, desk.clientWidth - pad);
       const scale = Math.min(1, avail / 794);
       scaleBox.style.width = Math.round(794 * scale) + 'px';
       scaleBox.style.height = Math.round(1123 * scale) + 'px';

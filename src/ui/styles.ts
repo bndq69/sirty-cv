@@ -104,7 +104,7 @@ a { color: inherit; }
 
 .btn-primary {
   min-height: 48px;
-  padding: 0 26px;
+  padding: 10px 22px;
   background: var(--accent);
   color: #FFFFFF;
   border: none;
@@ -115,6 +115,9 @@ a { color: inherit; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  text-align: center;
+  line-height: 1.4;
+  max-width: 100%;
   cursor: pointer;
   transition: background 0.15s ease;
 }
@@ -123,7 +126,7 @@ a { color: inherit; }
 
 .btn-secondary {
   min-height: 44px;
-  padding: 0 18px;
+  padding: 8px 16px;
   background: var(--surface);
   color: var(--ink);
   border: 1px solid var(--line);
@@ -134,6 +137,9 @@ a { color: inherit; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  text-align: center;
+  line-height: 1.4;
+  max-width: 100%;
   cursor: pointer;
 }
 .btn-secondary:hover { border-color: var(--ink); background: var(--surface-alt); }
@@ -141,7 +147,7 @@ a { color: inherit; }
 
 .btn-wa {
   min-height: 46px;
-  padding: 0 22px;
+  padding: 10px 18px;
   background: var(--wa);
   color: #FFFFFF;
   border: none;
@@ -152,8 +158,10 @@ a { color: inherit; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  text-align: center;
+  line-height: 1.4;
+  max-width: 100%;
   cursor: pointer;
-  white-space: nowrap;
 }
 .btn-wa:hover { background: var(--wa-hover); }
 

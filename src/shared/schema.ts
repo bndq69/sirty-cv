@@ -138,6 +138,12 @@ export function containsArabic(text: string): boolean {
   return ARABIC_RE.test(text);
 }
 
+export function normalizeArabicDigits(text: string): string {
+  return text
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06f0));
+}
+
 export function sanitizeForPdf(text: string): string {
   // Normalize common smart punctuation and remove unsupported glyphs safely
   return text
@@ -217,7 +223,7 @@ export function isValidTemplate(value: unknown): value is TemplateId {
 
 function asTrimmedString(value: unknown, maxLen: number): string {
   if (typeof value !== 'string') return '';
-  return value.trim().slice(0, maxLen);
+  return normalizeArabicDigits(value).trim().slice(0, maxLen);
 }
 
 function asStringArray(value: unknown, maxItems: number, maxLen: number): string[] {
